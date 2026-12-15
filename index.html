@@ -452,56 +452,62 @@
             const tokens = q.split(/[\s\-/]+/).filter(Boolean);
             const alphaCompact = q.replace(/[^a-z]/g, '');
 
-            // 規則 2：三段式地堡地圖（3 個詞根：前三 + 中三 + 後三，以及前一 + 中一 + 後一）
+            // 規則 2：三段式地堡地圖（每段開頭前 3 碼：段1前3 + 段2前3 + 段3前3，例如 "aet al oba" 或 "aetaloba"）
             if (partsLower.length === 3) {
                 const [p0, p1, p2] = partsLower;
                 const f3 = p0.slice(0, 3);
                 const m3 = p1.slice(0, 3);
-                const l3 = p2.slice(-3);
+                const b3 = p2.slice(0, 3); // 第三段開頭前 3 碼
+                const l3 = p2.slice(-3);   // 保留舊版尾端 3 碼相容
 
                 const f1 = p0.slice(0, 1);
                 const m1 = p1.slice(0, 1);
+                const b1 = p2.slice(0, 1); // 第三段開頭第 1 碼
                 const l1 = p2.slice(-1);
 
-                // 三個詞根分開輸入（例如 "qua al sum" 或 "q a m"）
+                // 三個詞根分開輸入（例如 "aet al oba" 或 "a a o"）
                 if (tokens.length === 3) {
                     const [t0, t1, t2] = tokens;
-                    const match3 = t0.length >= 2 && t1.length >= 2 && t2.length >= 2 &&
+                    const matchAllFront3 = t0.length >= 2 && t1.length >= 2 && t2.length >= 2 &&
+                        p0.startsWith(t0.slice(0, 3)) && p1.startsWith(t1.slice(0, 3)) && p2.startsWith(t2.slice(0, 3));
+                    const matchOld3 = t0.length >= 2 && t1.length >= 2 && t2.length >= 2 &&
                         p0.startsWith(t0.slice(0, 3)) && p1.startsWith(t1.slice(0, 3)) && p2.endsWith(t2.slice(-3));
                     const match1 = t0.length === 1 && t1.length === 1 && t2.length === 1 &&
-                        t0 === f1 && t1 === m1 && t2 === l1;
-                    if (match3 || match1) return true;
+                        t0 === f1 && t1 === m1 && (t2 === b1 || t2 === l1);
+                    if (matchAllFront3 || matchOld3 || match1) return true;
                 }
 
-                // 緊湊輸入前三中三後三（例如 "quaalsum"）或前一中一後一（例如 "qam"）
-                if (alphaCompact.length === 9 && alphaCompact === `${f3}${m3}${l3}`) return true;
-                if (alphaCompact.length === 3 && alphaCompact === `${f1}${m1}${l1}`) return true;
+                // 緊湊輸入（例如 "aetaloba" 或 "aao"）
+                if (alphaCompact.length === 9 && (alphaCompact === `${f3}${m3}${b3}` || alphaCompact === `${f3}${m3}${l3}`)) return true;
+                if (alphaCompact.length === 3 && (alphaCompact === `${f1}${m1}${b1}` || alphaCompact === `${f1}${m1}${l1}`)) return true;
             }
 
-            // 規則 3：兩段式地圖（支援「前半前三 + 後半前三」如 "cer ioo" / "cerioo"，以及原本「前三 + 後三」與「前一 + 後一」）
+            // 規則 3：兩段式一般地圖（每段開頭前 3 碼：段1前3 + 段2前3，例如 "cer ioo" 或 "cerioo"）
             if (partsLower.length === 2) {
                 const [p0, p1] = partsLower;
                 const f3 = p0.slice(0, 3);
-                const b3 = p1.slice(0, 3); // 後半段前 3 碼（例如 iooinum -> ioo）
-                const l3 = p1.slice(-3); // 後半段後 3 碼（例如 iooinum -> num）
+                const b3 = p1.slice(0, 3); // 第二段開頭前 3 碼
+                const l3 = p1.slice(-3);   // 保留舊版尾端 3 碼相容
+
                 const f1 = p0.slice(0, 1);
+                const b1 = p1.slice(0, 1); // 第二段開頭第 1 碼
                 const l1 = p1.slice(-1);
 
-                // 兩段分開輸入
+                // 兩段分開輸入（例如 "cer ioo" 或 "c i"）
                 if (tokens.length === 2) {
                     const [t0, t1] = tokens;
-                    const matchFrontFront3 = t0.length >= 2 && t1.length >= 1 &&
+                    const matchAllFront3 = t0.length >= 2 && t1.length >= 2 &&
                         p0.startsWith(t0.slice(0, 3)) && p1.startsWith(t1.slice(0, 3));
-                    const matchFrontLast3 = t0.length >= 2 && t1.length >= 2 &&
+                    const matchOld3 = t0.length >= 2 && t1.length >= 2 &&
                         p0.startsWith(t0.slice(0, 3)) && p1.endsWith(t1.slice(-3));
                     const match1 = t0.length === 1 && t1.length === 1 &&
-                        t0 === f1 && t1 === l1;
-                    if (matchFrontFront3 || matchFrontLast3 || match1) return true;
+                        t0 === f1 && (t1 === b1 || t1 === l1);
+                    if (matchAllFront3 || matchOld3 || match1) return true;
                 }
 
-                // 緊湊輸入（例如 "cerioo"、"cernum"、"ci"）
+                // 緊湊輸入（例如 "cerioo" 或 "ci"）
                 if (alphaCompact.length === 6 && (alphaCompact === `${f3}${b3}` || alphaCompact === `${f3}${l3}`)) return true;
-                if (alphaCompact.length === 2 && alphaCompact === `${f1}${l1}`) return true;
+                if (alphaCompact.length === 2 && (alphaCompact === `${f1}${b1}` || alphaCompact === `${f1}${l1}`)) return true;
             }
 
             // 規則 4：一般子字串或前綴比對
