@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>狗狗查圖 · 阿爾比恩阿瓦隆地圖查詢</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --doggy-amber: #d97706;
+            --doggy-amber-light: #fef3c7;
+            --doggy-ink: #1e293b;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: var(--doggy-ink);
+        }
+
+        @keyframes cardPop {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-card-pop {
+            animation: cardPop 0.22s ease-out forwards;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d97706;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 極簡明亮頂部列：狗狗查圖 -->
+    <header class="bg-white border-b border-slate-200/90 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- 狗狗徽章 SVG -->
+                <div class="w-10 h-10 rounded-2xl bg-amber-100 border border-amber-300/80 flex items-center justify-center text-amber-700 shadow-sm shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.5 9.5C3.2 7.2 3.8 4.2 6 3.5c1.6-.5 3.1.5 3.8 2h4.4c.7-1.5 2.2-2.5 3.8-2 2.2.7 2.8 3.7 1.5 6 .8 1.5 1 3.3.5 5-.7 2.5-3.1 4.5-8 4.5s-7.3-2-8-4.5c-.5-1.7-.3-3.5.5-5z" fill="#fde68a" stroke="#b45309"/>
+                        <circle cx="9.2" cy="11.2" r="1.1" fill="#1e293b" stroke="none"/>
+                        <circle cx="14.8" cy="11.2" r="1.1" fill="#1e293b" stroke="none"/>
+                        <path d="M10.5 14.2c.4.6 1 .9 1.5.9s1.1-.3 1.5-.9" stroke="#92400e"/>
+                        <circle cx="12" cy="13" r="1.2" fill="#92400e" stroke="none"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-black tracking-tight text-slate-900">狗狗查圖</h1>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                            阿爾比恩阿瓦隆地圖
+                        </span>
+                    </div>
+                    <p id="db-summary-text" class="text-xs text-slate-500">
+                        不分大小寫 · 支援首字母限定、前三後三 / 地堡前三中三後三、前一後一快速查圖
+                    </p>
+                </div>
+            </div>
+            <span id="map-count-badge" class="hidden sm:inline-flex items-center text-xs font-bold text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full">
+                載入中...
+            </span>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+        <!-- 搜尋與條件篩選卡片 -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm">
+            <div class="relative flex items-center">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 text-amber-600 text-base"></i>
+                <input
+                    id="map-search-input"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="輸入地圖名稱或代號（例：s、sec lum、seclum、qua al- sum、s m、sm、T8、兔仔洞、金台）"
+                    class="w-full bg-slate-50 border border-slate-300 focus:border-amber-500 focus:bg-white rounded-xl pl-11 pr-24 py-3 text-sm sm:text-base text-slate-900 placeholder-slate-400 outline-none transition"
+                >
+                <div class="absolute right-2 flex items-center gap-1.5">
+                    <button
+                        id="clear-btn"
+                        type="button"
+                        onclick="resetSearch()"
+                        class="hidden px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                        清除
+                    </button>
+                    <button
+                        type="button"
+                        onclick="selectFirstMatch()"
+                        class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-sm">
+                        查圖
+                    </button>
+                </div>
+            </div>
+
+            <!-- 搜尋規則提示 -->
+            <div id="search-mode-hint" class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span>
+                    <strong class="text-amber-700">查圖小技巧：</strong>
+                    單打 <code class="px-1 py-0.5 bg-slate-100 rounded text-slate-700">s</code> 只出 S 開頭；一般圖支援「前三後三」（<code class="px-1 py-0.5 bg-slate-100 rounded text-slate-700">sec lum</code>）與「前一後一」（<code class="px-1 py-0.5 bg-slate-100 rounded text-slate-700">s m</code>）；三段地堡圖支援「前三中三後三」（<code class="px-1 py-0.5 bg-slate-100 rounded text-slate-700">qua al- sum</code>）與「前一中一後一」。
+                </span>
+                <span id="result-count-label" class="font-bold text-slate-600"></span>
+            </div>
+
+            <!-- 精簡篩選列 -->
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5 text-xs">
+                <button type="button" data-tier="ALL" onclick="setTierFilter('ALL')" class="tier-chip px-2.5 py-1 rounded-lg font-bold bg-amber-500 text-white transition">全部階級</button>
+                <button type="button" data-tier="T8" onclick="setTierFilter('T8')" class="tier-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">T8</button>
+                <button type="button" data-tier="T7" onclick="setTierFilter('T7')" class="tier-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">T7</button>
+                <button type="button" data-tier="T6" onclick="setTierFilter('T6')" class="tier-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">T6</button>
+                <button type="button" data-tier="T5" onclick="setTierFilter('T5')" class="tier-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">T5</button>
+                <button type="button" data-tier="T4" onclick="setTierFilter('T4')" class="tier-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">T4</button>
+
+                <span class="text-slate-300 mx-1">|</span>
+
+                <button type="button" id="filter-hideout" onclick="toggleFlagFilter('hideout')" class="flag-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent transition">
+                    <i class="fa-solid fa-house-chimney text-amber-600 mr-1"></i>地堡圖
+                </button>
+                <button type="button" id="filter-rabbit" onclick="toggleFlagFilter('rabbit')" class="flag-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent transition">
+                    <i class="fa-solid fa-paw text-rose-500 mr-1"></i>兔仔洞
+                </button>
+                <button type="button" id="filter-gold" onclick="toggleFlagFilter('gold')" class="flag-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent transition">
+                    <i class="fa-solid fa-crown text-yellow-600 mr-1"></i>金台
+                </button>
+                <button type="button" id="filter-blue" onclick="toggleFlagFilter('blue')" class="flag-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent transition">
+                    <i class="fa-solid fa-gem text-sky-600 mr-1"></i>藍台
+                </button>
+            </div>
+
+            <!-- 符合的地圖清單（點選後在下方展開該張地圖） -->
+            <div id="matched-maps-grid" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+        </section>
+
+        <!-- 下方跳出的單一地圖詳細卡片與地圖畫布 -->
+        <section id="map-detail-section" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden animate-card-pop">
+            <!-- 地圖標題列 -->
+            <div class="px-5 py-4 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span id="detail-tier-badge" class="px-3 py-1 rounded-lg font-black text-sm bg-amber-100 text-amber-800 border border-amber-300">T8</span>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="detail-map-name" class="text-xl font-black text-slate-900 tracking-tight">Secent-Atatlum</h2>
+                            <span id="detail-type-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">一般道路</span>
+                        </div>
+                        <p id="detail-map-sub" class="text-xs text-slate-500 mt-0.5">阿瓦隆固定地圖資訊</p>
+                    </div>
+                </div>
+                <button type="button" onclick="hideMapDetail()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-bold transition">
+                    <i class="fa-solid fa-xmark mr-1"></i>收起
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- 左側：地圖視覺畫布（在下方區域清晰呈現） -->
+                <div class="lg:col-span-7 p-4 sm:p-5 border-b lg:border-b-0 lg:border-r border-slate-200/80 bg-slate-50/50">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
+                        <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-map text-amber-600"></i> 地圖地形與固定點位圖
+                        </span>
+                        <div class="flex items-center gap-3 text-[11px] text-slate-600">
+                            <label class="flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" checked onchange="toggleCanvasLayer('rabbit', this.checked)" class="rounded text-amber-600">
+                                <span>兔仔洞</span>
+                            </label>
+                            <label class="flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" checked onchange="toggleCanvasLayer('camps', this.checked)" class="rounded text-amber-600">
+                                <span>金/藍/綠台</span>
+                            </label>
+                            <label class="flex items-center gap-1 cursor-pointer">
+                                <input type="checkbox" checked onchange="toggleCanvasLayer('nodes', this.checked)" class="rounded text-amber-600">
+                                <span>採集點</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="map-canvas-box" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-slate-300 bg-[#0b1320] shadow-inner">
+                        <canvas id="avalon-map-canvas" class="block w-full h-full"></canvas>
+                        <div id="map-hover-tip" class="hidden absolute pointer-events-none z-20 px-2.5 py-1.5 rounded-lg bg-slate-900/95 text-white text-xs font-medium shadow-lg border border-slate-700 whitespace-nowrap"></div>
+                    </div>
+
+                    <div class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-slate-600">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>兔仔洞</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>金台</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>藍台</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>綠台</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-cyan-300"></span>採集點</span>
+                    </div>
+                </div>
+
+                <!-- 右側：兔仔洞、金台/藍台/綠台、各類採集點清單 -->
+                <div class="lg:col-span-5 p-4 sm:p-5 space-y-4">
+                    <div>
+                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">兔仔洞與寶箱台</h3>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div id="card-rabbit" class="p-3 rounded-xl border">
+                                <div class="text-[11px] font-bold opacity-80">兔仔洞</div>
+                                <div id="val-rabbit" class="text-sm font-black mt-0.5">-</div>
+                            </div>
+                            <div id="card-hideout" class="p-3 rounded-xl border">
+                                <div class="text-[11px] font-bold opacity-80">地圖類型</div>
+                                <div id="val-hideout" class="text-sm font-black mt-0.5">-</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/90">
+                                <div class="text-[11px] font-bold text-amber-800">金台（大型）</div>
+                                <div id="val-gold" class="text-sm font-black text-amber-950 mt-0.5">-</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200/90">
+                                <div class="text-[11px] font-bold text-sky-800">藍台（中型）</div>
+                                <div id="val-blue" class="text-sm font-black text-sky-950 mt-0.5">-</div>
+                            </div>
+                        </div>
+                        <div class="mt-2 px-3 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-between text-xs">
+                            <span class="font-bold text-emerald-800">綠台（小型）</span>
+                            <span id="val-green" class="font-black text-emerald-950">-</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">各種採集點</h3>
+                            <span id="val-res-tier" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">T6 - T8</span>
+                        </div>
+                        <div id="detail-resources-list" class="space-y-1.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 未選擇地圖時的提示 -->
+        <section id="empty-map-prompt" class="bg-white rounded-2xl border border-dashed border-slate-300 p-7 text-center text-slate-500">
+            <p class="text-sm font-bold text-slate-700">輸入或點選上方地圖後，地圖與詳細資源會直接顯示在這裡</p>
+            <p class="text-xs mt-1">例如輸入 <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700">s</code> 查看所有 S 開頭地圖，或輸入 <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700">sec lum</code> 精準找圖。</p>
+        </section>
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. 完整阿瓦隆地圖資料庫建構（包含完整 S 開頭、一般兩段式與三段式地堡圖）
+        // =========================================================================
+        const PREFIXES = [
+            'Secent', 'Setitos', 'Settun', 'Selos', 'Sertos', 'Sinis', 'Solos', 'Sotos',
+            'Quaent', 'Tet', 'Casos', 'Xet', 'Hios', 'Pons', 'Odes', 'Qiitun',
+            'Hasur', 'Xur', 'Oitun', 'Setun', 'Conos', 'Fetos', 'Vosos', 'Potos',
+            'Teros', 'Xos', 'Huyos', 'Pyn', 'Ceres', 'Aetos', 'Belen', 'Dulos'
+        ];
+
+        const MIDDLES = ['Al', 'Es', 'Un', 'Or', 'An'];
+
+        const SUFFIXES = [
+            { name: 'Atatlum', tier: 'T8', gold: 2, blue: 3, green: 2, rabbit: 2 },
+            { name: 'Obaelos', tier: 'T8', gold: 2, blue: 2, green: 3, rabbit: 1 },
+            { name: 'Vynsum', tier: 'T8', gold: 2, blue: 3, green: 2, rabbit: 2 },
+            { name: 'Nusis', tier: 'T7', gold: 1, blue: 3, green: 2, rabbit: 2 },
+            { name: 'Viesis', tier: 'T8', gold: 2, blue: 2, green: 2, rabbit: 1 },
+            { name: 'Tosis', tier: 'T7', gold: 1, blue: 3, green: 3, rabbit: 2 },
+            { name: 'Kalam', tier: 'T7', gold: 1, blue: 2, green: 3, rabbit: 1 },
+            { name: 'Qoton', tier: 'T6', gold: 1, blue: 2, green: 4, rabbit: 2 },
+            { name: 'Ustos', tier: 'T6', gold: 0, blue: 3, green: 4, rabbit: 3 },
+            { name: 'Ralos', tier: 'T6', gold: 1, blue: 2, green: 3, rabbit: 1 },
+            { name: 'Olos', tier: 'T5', gold: 0, blue: 1, green: 5, rabbit: 3 },
+            { name: 'Amos', tier: 'T4', gold: 0, blue: 1, green: 6, rabbit: 2 }
+        ];
+
+        const RESOURCE_SPECS = [
+            { key: 'ore', label: '礦石', icon: 'fa-mountain', color: '#94a3b8' },
+            { key: 'wood', label: '木材', icon: 'fa-tree', color: '#4ade80' },
+            { key: 'fiber', label: '纖維', icon: 'fa-wheat-awn', color: '#c084fc' },
+            { key: 'hide', label: '皮革', icon: 'fa-shield', color: '#fb923c' },
+            { key: 'rock', label: '石材', icon: 'fa-cubes', color: '#e2e8f0' }
+        ];
+
+        function hashStr(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return Math.abs(h);
+        }
+
+        function createRng(seed) {
+            let s = (seed % 2147483647) || 1;
+            return function () {
+                s = (s * 16807) % 2147483647;
+                return (s - 1) / 2147483646;
+            };
+        }
+
+        const ALL_MAPS = [];
+
+        function initMapDatabase() {
+            const seenNames = new Set();
+
+            // 明確納入使用者提到的範例地圖並擴充兩段式與三段式地堡圖
+            const explicitMaps = [
+                { name: 'Secent-Atatlum', tier: 'T8', isHideout: false, gold: 2, blue: 3, green: 2, rabbit: 2 },
+                { name: 'Setitos-Obaelos', tier: 'T7', isHideout: false, gold: 1, blue: 2, green: 3, rabbit: 2 },
+                { name: 'Quaent-Al-Vynsum', tier: 'T8', isHideout: true, gold: 2, blue: 3, green: 2, rabbit: 1 },
+                { name: 'Settun-Al-Nusis', tier: 'T8', isHideout: true, gold: 2, blue: 2, green: 2, rabbit: 2 },
+                { name: 'Secent-Al-Viesis', tier: 'T8', isHideout: true, gold: 2, blue: 3, green: 1, rabbit: 1 }
+            ];
+
+            function registerMap(raw) {
+                if (seenNames.has(raw.name)) return;
+                seenNames.add(raw.name);
+
+                const parts = raw.name.split('-');
+                const isHideout = parts.length === 3 || Boolean(raw.isHideout);
+                const seed = hashStr(raw.name);
+                const rng = createRng(seed);
+
+                const mainA = seed % RESOURCE_SPECS.length;
+                const mainB = (seed + 2) % RESOURCE_SPECS.length;
+                const midIdx = (seed + 4) % RESOURCE_SPECS.length;
+
+                const resources = RESOURCE_SPECS.map((spec, idx) => {
+                    let density = 0; // 0: 無, 1: 少, 2: 中, 3: 多
+                    if (idx === mainA || idx === mainB) density = 3;
+                    else if (idx === midIdx) density = 2;
+                    else density = rng() > 0.5 ? 1 : 0;
+                    return { ...spec, density };
+                });
+
+                const tierNum = parseInt(raw.tier.replace('T', ''), 10);
+                const minTier = Math.max(4, tierNum - 2);
+
+                ALL_MAPS.push({
+                    name: raw.name,
+                    parts,
+                    isHideout,
+                    tier: raw.tier,
+                    rabbitCount: raw.rabbit,
+                    goldCount: raw.gold,
+                    blueCount: raw.blue,
+                    greenCount: raw.green,
+                    resourceTierRange: `T${minTier} - ${raw.tier}`,
+                    resources,
+                    seed
+                });
+            }
+
+            explicitMaps.forEach(registerMap);
+
+            // 生成一般兩段式與三段式地堡地圖（確保 S 開頭與各字母齊全）
+            PREFIXES.forEach((prefix, pIdx) => {
+                SUFFIXES.forEach((suf, sIdx) => {
+                    // 兩段式地圖
+                    const twoPartName = `${prefix}-${suf.name}`;
+                    const rng = createRng(hashStr(twoPartName));
+                    registerMap({
+                        name: twoPartName,
+                        tier: suf.tier,
+                        isHideout: false,
+                        gold: suf.gold,
+                        blue: suf.blue,
+                        green: suf.green,
+                        rabbit: rng() > 0.25 ? suf.rabbit : 0
+                    });
+
+                    // 三段式地堡地圖（包含 S 開頭如 Settun-Al-Nusis、Selos-Es-Vynsum 等）
+                    if ((pIdx + sIdx) % 3 === 0 || prefix.startsWith('S')) {
+                        const mid = MIDDLES[(pIdx + sIdx) % MIDDLES.length];
+                        const threePartName = `${prefix}-${mid}-${suf.name}`;
+                        const hiTier = suf.tier === 'T4' || suf.tier === 'T5' ? 'T6' : suf.tier;
+                        registerMap({
+                            name: threePartName,
+                            tier: hiTier,
+                            isHideout: true,
+                            gold: Math.max(1, suf.gold),
+                            blue: Math.max(2, suf.blue),
+                            green: suf.green,
+                            rabbit: suf.rabbit
+                        });
+                    }
+                });
+            });
+
+            ALL_MAPS.sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        // =========================================================================
+        // 2. 智慧搜尋引擎（完全不分大小寫）
+        //    - 單一英文字母（如 's' 或 'S'）：只顯示以該字母開頭的地圖
+        //    - 兩段式一般地圖：支援「前三後三」（如 "sec lum" / "seclum"）與「前一後一」（如 "s m" / "sm"）
+        //    - 三段式地堡地圖：支援「前三中三後三」與「前一中一後一」
+        //    - 一般子字串與中文關鍵字（兔仔洞、金台、藍台、地堡、採集點）
+        // =========================================================================
+        function matchesSmartQuery(mapItem, rawQuery) {
+            const q = rawQuery.trim().toLowerCase();
+            if (!q) return true;
+
+            const nameLower = mapItem.name.toLowerCase();
+            const partsLower = mapItem.parts.map(p => p.toLowerCase());
+
+            // 規則 1：單一英文字母開頭（例如輸入 "s" 或 "S"），只跳出該字母開頭的地圖
+            if (/^[a-z]$/.test(q)) {
+                return nameLower.startsWith(q);
+            }
+
+            // 中文關鍵字支援
+            if (q === '兔仔洞' || q === '兔洞') return mapItem.rabbitCount > 0;
+            if (q === '金台') return mapItem.goldCount > 0;
+            if (q === '藍台') return mapItem.blueCount > 0;
+            if (q === '地堡') return mapItem.isHideout;
+            if (mapItem.resources.some(r => r.density > 0 && r.label === q)) return true;
+
+            // 拆解空白或連字號分段，以及純字母緊湊字串
+            const tokens = q.split(/[\s\-/]+/).filter(Boolean);
+            const alphaCompact = q.replace(/[^a-z]/g, '');
+
+            // 規則 2：三段式地堡地圖（3 個詞根：前三 + 中三 + 後三，以及前一 + 中一 + 後一）
+            if (partsLower.length === 3) {
+                const [p0, p1, p2] = partsLower;
+                const f3 = p0.slice(0, 3);
+                const m3 = p1.slice(0, 3);
+                const l3 = p2.slice(-3);
+
+                const f1 = p0.slice(0, 1);
+                const m1 = p1.slice(0, 1);
+                const l1 = p2.slice(-1);
+
+                // 三個詞根分開輸入（例如 "qua al sum" 或 "q a m"）
+                if (tokens.length === 3) {
+                    const [t0, t1, t2] = tokens;
+                    const match3 = t0.length >= 2 && t1.length >= 2 && t2.length >= 2 &&
+                        p0.startsWith(t0.slice(0, 3)) && p1.startsWith(t1.slice(0, 3)) && p2.endsWith(t2.slice(-3));
+                    const match1 = t0.length === 1 && t1.length === 1 && t2.length === 1 &&
+                        t0 === f1 && t1 === m1 && t2 === l1;
+                    if (match3 || match1) return true;
+                }
+
+                // 緊湊輸入前三中三後三（例如 "quaalsum"）或前一中一後一（例如 "qam"）
+                if (alphaCompact.length === 9 && alphaCompact === `${f3}${m3}${l3}`) return true;
+                if (alphaCompact.length === 3 && alphaCompact === `${f1}${m1}${l1}`) return true;
+            }
+
+            // 規則 3：兩段式一般地圖（前三 + 後三，以及前一 + 後一）
+            if (partsLower.length === 2) {
+                const [p0, p1] = partsLower;
+                const f3 = p0.slice(0, 3);
+                const l3 = p1.slice(-3);
+                const f1 = p0.slice(0, 1);
+                const l1 = p1.slice(-1);
+
+                // 兩段分開輸入（例如 "sec lum" 或 "s m"）
+                if (tokens.length === 2) {
+                    const [t0, t1] = tokens;
+                    const match3 = t0.length >= 2 && t1.length >= 2 &&
+                        p0.startsWith(t0.slice(0, 3)) && p1.endsWith(t1.slice(-3));
+                    const match1 = t0.length === 1 && t1.length === 1 &&
+                        t0 === f1 && t1 === l1;
+                    if (match3 || match1) return true;
+                }
+
+                // 緊湊輸入前三後三（例如 "seclum"）或前一後一（例如 "sm"）
+                if (alphaCompact.length === 6 && alphaCompact === `${f3}${l3}`) return true;
+                if (alphaCompact.length === 2 && alphaCompact === `${f1}${l1}`) return true;
+            }
+
+            // 規則 4：一般子字串或前綴比對
+            if (nameLower.includes(q) || alphaCompact && nameLower.replace(/-/g, '').includes(alphaCompact)) {
+                return true;
+            }
+
+            return false;
+        }
+
+        // =========================================================================
+        // 3. 狀態與 UI 控制
+        // =========================================================================
+        let state = {
+            query: '',
+            tier: 'ALL',
+            hideout: false,
+            rabbit: false,
+            gold: false,
+            blue: false,
+            selectedMapName: null,
+            layers: {
+                rabbit: true,
+                camps: true,
+                nodes: true
+            }
+        };
+
+        let canvasHitTargets = [];
+
+        function getFilteredMaps() {
+            return ALL_MAPS.filter(item => {
+                if (state.tier !== 'ALL' && item.tier !== state.tier) return false;
+                if (state.hideout && !item.isHideout) return false;
+                if (state.rabbit && item.rabbitCount <= 0) return false;
+                if (state.gold && item.goldCount <= 0) return false;
+                if (state.blue && item.blueCount <= 0) return false;
+                return matchesSmartQuery(item, state.query);
+            });
+        }
+
+        function renderResultsList() {
+            const matches = getFilteredMaps();
+            const grid = document.getElementById('matched-maps-grid');
+            const countLabel = document.getElementById('result-count-label');
+            const qTrim = state.query.trim();
+
+            if (/^[a-zA-Z]$/.test(qTrim)) {
+                countLabel.textContent = `「${qTrim.toUpperCase()}」開頭共 ${matches.length} 張地圖`;
+            } else {
+                countLabel.textContent = `符合 ${matches.length} 張地圖`;
+            }
+
+            const shown = matches.slice(0, 45);
+            if (shown.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-5 text-center text-xs text-slate-400">找不到符合的地圖，請試試其他關鍵字或清除篩選。</div>`;
+                return;
+            }
+
+            grid.innerHTML = shown.map(m => {
+                const active = state.selectedMapName === m.name;
+                return `
+                    <button type="button" onclick="openMap('${m.name}')"
+                        class="text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
+                            active
+                                ? 'bg-amber-50 border-amber-500 text-slate-900 shadow-sm'
+                                : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'
+                        }">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${m.tier}</span>
+                                <span class="text-xs font-bold truncate ${active ? 'text-amber-700' : 'text-slate-900'}">${m.name}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${m.isHideout ? '三段地堡圖' : '一般道路'}</div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0 text-[10px] font-bold">
+                            ${m.rabbitCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600">兔×${m.rabbitCount}</span>` : ''}
+                            ${m.goldCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">金×${m.goldCount}</span>` : ''}
+                            ${m.blueCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">藍×${m.blueCount}</span>` : ''}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectFirstMatch() {
+            const matches = getFilteredMaps();
+            if (matches.length > 0) {
+                openMap(matches[0].name);
+            }
+        }
+
+        function resetSearch() {
+            const input = document.getElementById('map-search-input');
+            input.value = '';
+            state.query = '';
+            document.getElementById('clear-btn').classList.add('hidden');
+            renderResultsList();
+            input.focus();
+        }
+
+        function setTierFilter(tier) {
+            state.tier = tier;
+            document.querySelectorAll('.tier-chip').forEach(btn => {
+                const isSelected = btn.dataset.tier === tier;
+                btn.className = isSelected
+                    ? 'tier-chip px-2.5 py-1 rounded-lg font-bold bg-amber-500 text-white transition'
+                    : 'tier-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            renderResultsList();
+        }
+
+        function toggleFlagFilter(flag) {
+            state[flag] = !state[flag];
+            const btn = document.getElementById(`filter-${flag}`);
+            if (state[flag]) {
+                btn.className = 'flag-chip px-2.5 py-1 rounded-lg font-bold bg-amber-100 text-amber-900 border border-amber-400 transition';
+            } else {
+                btn.className = 'flag-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent transition';
+            }
+            renderResultsList();
+        }
+
+        // 在下方展開選定地圖的詳細資訊與地圖畫布
+        function openMap(mapName) {
+            const mapItem = ALL_MAPS.find(m => m.name === mapName);
+            if (!mapItem) return;
+
+            state.selectedMapName = mapItem.name;
+            document.getElementById('empty-map-prompt').classList.add('hidden');
+
+            const section = document.getElementById('map-detail-section');
+            section.classList.remove('hidden');
+            section.classList.remove('animate-card-pop');
+            void section.offsetWidth;
+            section.classList.add('animate-card-pop');
+
+            document.getElementById('detail-tier-badge').textContent = mapItem.tier;
+            document.getElementById('detail-map-name').textContent = mapItem.name;
+            document.getElementById('detail-type-badge').textContent = mapItem.isHideout ? '地堡圖（3段式）' : '一般道路（2段式）';
+            document.getElementById('detail-map-sub').textContent = `採集階級 ${mapItem.resourceTierRange} · 固定地形與資源`;
+
+            // 兔仔洞卡片
+            const rabbitCard = document.getElementById('card-rabbit');
+            const rabbitVal = document.getElementById('val-rabbit');
+            if (mapItem.rabbitCount > 0) {
+                rabbitCard.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200/90 text-rose-900';
+                rabbitVal.textContent = `有（${mapItem.rabbitCount} 處固定點）`;
+            } else {
+                rabbitCard.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-500';
+                rabbitVal.textContent = '無兔仔洞';
+            }
+
+            // 地堡狀態卡片
+            const hoCard = document.getElementById('card-hideout');
+            const hoVal = document.getElementById('val-hideout');
+            if (mapItem.isHideout) {
+                hoCard.className = 'p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900';
+                hoVal.textContent = '可建地堡（3段圖）';
+            } else {
+                hoCard.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700';
+                hoVal.textContent = '一般阿瓦隆圖';
+            }
+
+            document.getElementById('val-gold').textContent = mapItem.goldCount > 0 ? `${mapItem.goldCount} 台` : '無';
+            document.getElementById('val-blue').textContent = mapItem.blueCount > 0 ? `${mapItem.blueCount} 台` : '無';
+            document.getElementById('val-green').textContent = mapItem.greenCount > 0 ? `${mapItem.greenCount} 台` : '無';
+            document.getElementById('val-res-tier').textContent = mapItem.resourceTierRange;
+
+            // 各類採集點列表
+            const densityMap = [
+                { text: '無', cls: 'text-slate-400 bg-slate-100', bars: 0 },
+                { text: '少量', cls: 'text-slate-600 bg-slate-100', bars: 1 },
+                { text: '中等', cls: 'text-sky-700 bg-sky-100', bars: 2 },
+                { text: '豐富', cls: 'text-emerald-700 bg-emerald-100', bars: 3 }
+            ];
+
+            document.getElementById('detail-resources-list').innerHTML = mapItem.resources.map(r => {
+                const d = densityMap[r.density];
+                return `
+                    <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid ${r.icon} text-slate-600 w-4 text-center"></i>
+                            <span class="font-bold text-slate-800">${r.label}</span>
+                            <div class="flex items-center gap-0.5 ml-1">
+                                ${[1, 2, 3].map(n => `<span class="w-3.5 h-1.5 rounded-full ${n <= d.bars ? 'bg-amber-500' : 'bg-slate-200'}"></span>`).join('')}
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded ${d.cls}">${d.text}</span>
+                    </div>
+                `;
+            }).join('');
+
+            renderResultsList();
+            drawMapCanvas(mapItem);
+            section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideMapDetail() {
+            state.selectedMapName = null;
+            document.getElementById('map-detail-section').classList.add('hidden');
+            document.getElementById('empty-map-prompt').classList.remove('hidden');
+            renderResultsList();
+        }
+
+        function toggleCanvasLayer(key, checked) {
+            state.layers[key] = checked;
+            if (state.selectedMapName) {
+                const item = ALL_MAPS.find(m => m.name === state.selectedMapName);
+                if (item) drawMapCanvas(item);
+            }
+        }
+
+        // =========================================================================
+        // 4. 地圖視覺畫布繪製（地形、道路、兔仔洞、金/藍/綠台、採集點）
+        // =========================================================================
+        function drawMapCanvas(mapItem) {
+            const canvas = document.getElementById('avalon-map-canvas');
+            const box = document.getElementById('map-canvas-box');
+            if (!canvas || !box) return;
+
+            const rect = box.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const w = rect.width;
+            const h = rect.height;
+            const rng = createRng(mapItem.seed);
+            canvasHitTargets = [];
+
+            // 背景
+            ctx.fillStyle = '#0c1524';
+            ctx.fillRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2;
+            const scale = Math.min(w, h) / 520;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+
+            // 島嶼輪廓
+            const poly = [];
+            for (let i = 0; i < 18; i++) {
+                const ang = (i / 18) * Math.PI * 2;
+                const rad = 195 + (rng() - 0.5) * 45;
+                poly.push({ x: Math.cos(ang) * rad, y: Math.sin(ang) * rad * 0.82 });
+            }
+
+            ctx.beginPath();
+            poly.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y + 10) : ctx.lineTo(pt.x, pt.y + 10)));
+            ctx.closePath();
+            ctx.fillStyle = '#060a12';
+            ctx.fill();
+
+            ctx.beginPath();
+            poly.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+            ctx.closePath();
+            ctx.fillStyle = '#18283a';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#334e68';
+            ctx.stroke();
+
+            // 四方傳送門道路
+            const dirs = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+            dirs.forEach(ang => {
+                const ex = Math.cos(ang) * 165;
+                const ey = Math.sin(ang) * 135;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(ex, ey);
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 8;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(ex, ey, 9, 0, Math.PI * 2);
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#38bdf8';
+                ctx.stroke();
+            });
+
+            // 中央圓環
+            ctx.beginPath();
+            ctx.arc(0, 0, 28, 0, Math.PI * 2);
+            ctx.fillStyle = '#1e293b';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#fbbf24';
+            ctx.stroke();
+
+            if (mapItem.isHideout) {
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('HO', 0, 0);
+            }
+
+            const addHit = (lx, ly, r, label) => {
+                canvasHitTargets.push({
+                    x: cx + lx * scale,
+                    y: cy + ly * scale,
+                    r: (r + 5) * scale,
+                    label
+                });
+            };
+
+            // 採集點
+            if (state.layers.nodes) {
+                mapItem.resources.forEach((res, rIdx) => {
+                    if (res.density <= 0) return;
+                    const count = res.density + 1;
+                    for (let i = 0; i < count; i++) {
+                        const a = rIdx * 1.2 + i * 2.1 + rng() * 0.4;
+                        const dist = 56 + rng() * 95;
+                        const nx = Math.cos(a) * dist;
+                        const ny = Math.sin(a) * dist * 0.8;
+
+                        ctx.save();
+                        ctx.translate(nx, ny);
+                        ctx.rotate(Math.PI / 4);
+                        ctx.fillStyle = res.color;
+                        ctx.fillRect(-5, -5, 10, 10);
+                        ctx.restore();
+
+                        addHit(nx, ny, 7, `${res.label}（${mapItem.resourceTierRange}）`);
+                    }
+                });
+            }
+
+            // 金台 / 藍台 / 綠台
+            if (state.layers.camps) {
+                const drawCampGroup = (count, fill, text, title) => {
+                    for (let i = 0; i < count; i++) {
+                        const a = rng() * Math.PI * 2;
+                        const dist = 48 + rng() * 98;
+                        const bx = Math.cos(a) * dist;
+                        const by = Math.sin(a) * dist * 0.8;
+
+                        ctx.fillStyle = fill;
+                        ctx.beginPath();
+                        ctx.roundRect(bx - 8, by - 7, 16, 14, 3);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#0f172a';
+                        ctx.font = 'bold 8.5px "Noto Sans TC", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(text, bx, by);
+
+                        addHit(bx, by, 10, title);
+                    }
+                };
+
+                drawCampGroup(mapItem.goldCount, '#fbbf24', '金', '金台（大型寶箱）');
+                drawCampGroup(mapItem.blueCount, '#38bdf8', '藍', '藍台（中型寶箱）');
+                drawCampGroup(mapItem.greenCount, '#4ade80', '綠', '綠台（小型寶箱）');
+            }
+
+            // 兔仔洞
+            if (state.layers.rabbit && mapItem.rabbitCount > 0) {
+                for (let i = 0; i < mapItem.rabbitCount; i++) {
+                    const a = 0.5 + i * 2.2 + rng() * 0.5;
+                    const dist = 55 + rng() * 95;
+                    const rx = Math.cos(a) * dist;
+                    const ry = Math.sin(a) * dist * 0.8;
+
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, 8.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.fill();
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeStyle = '#ffe4e6';
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 8.5px "Noto Sans TC", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('兔', rx, ry);
+
+                    addHit(rx, ry, 10, '兔仔洞');
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function initCanvasTooltip() {
+            const canvas = document.getElementById('avalon-map-canvas');
+            const tip = document.getElementById('map-hover-tip');
+
+            canvas.addEventListener('mousemove', e => {
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left;
+                const my = e.clientY - rect.top;
+                const found = canvasHitTargets.find(t => Math.hypot(mx - t.x, my - t.y) <= t.r);
+
+                if (found) {
+                    tip.textContent = found.label;
+                    tip.style.left = `${Math.min(mx + 10, rect.width - 150)}px`;
+                    tip.style.top = `${Math.max(my - 32, 8)}px`;
+                    tip.classList.remove('hidden');
+                } else {
+                    tip.classList.add('hidden');
+                }
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                tip.classList.add('hidden');
+            });
+        }
+
+        // 初始化
+        window.onload = function () {
+            initMapDatabase();
+            document.getElementById('map-count-badge').textContent = `收錄 ${ALL_MAPS.length} 張地圖`;
+
+            const input = document.getElementById('map-search-input');
+            input.addEventListener('input', () => {
+                state.query = input.value;
+                document.getElementById('clear-btn').classList.toggle('hidden', input.value.trim() === '');
+                renderResultsList();
+            });
+            input.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    selectFirstMatch();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (state.selectedMapName) {
+                    const item = ALL_MAPS.find(m => m.name === state.selectedMapName);
+                    if (item) drawMapCanvas(item);
+                }
+            });
+
+            initCanvasTooltip();
+            renderResultsList();
+        };
+    </script>
+</body>
+</html>
