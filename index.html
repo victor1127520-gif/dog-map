@@ -265,258 +265,566 @@
 
     <script>
         // =========================================================================
-        // 1. 完整阿瓦隆地圖資料庫建構（包含完整 S 開頭、一般兩段式與三段式地堡圖）
+       // =========================================================================
+        // 1. 394 筆真實阿瓦隆地圖資料來源（T4: 96 / T6: 268 / T8: 30）
         // =========================================================================
-        const PREFIXES = [
-            'Secent', 'Setitos', 'Settun', 'Selos', 'Sertos', 'Sinis', 'Solos', 'Sotos',
-            'Quaent', 'Tet', 'Casos', 'Xet', 'Hios', 'Pons', 'Odes', 'Qiitun',
-            'Hasur', 'Xur', 'Oitun', 'Setun', 'Conos', 'Fetos', 'Vosos', 'Potos',
-            'Teros', 'Xos', 'Huyos', 'Pyn', 'Ceres', 'Aetos', 'Belen', 'Dulos'
+        const RAW_MAP_LINES = [
+            // --- 等級 4 (96) ---
+            "T4|Casitos - Alieam|1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T4|Casos - Aiagsum|2 個皮革採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T4|Casos - Uruxtum|1 個木材採集點、1 個稀有寶箱、6 個普通寶箱",
+            "T4|Cebitos - Aeaylum|1 個皮革採集點、1 個礦石採集點、1 個木材採集點、1 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T4|Ceres - Iooinum|2 個礦石採集點、1 個纖維採集點、1 個稀有寶箱、2 個地下城",
+            "T4|Ceros - Aeaylum|1 個皮革採集點、1 個礦石採集點、1 個木材採集點、1 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T4|Cetos - Obaelos|2 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T4|Cieitos - Avioaum|1 個皮革採集點、1 個礦石採集點、2 個石頭採集點、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T4|Cieitos - Obaelos|2 個稀有寶箱、3 個普通寶箱、2 個地下城",
+            "T4|Cilos - Avioaum|1 個礦石採集點、2 個石頭採集點、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T4|Cilos - Ofailos|2 個稀有寶箱、3 個普通寶箱、2 個地下城",
+            "T4|Conitos - Ofailos|2 個稀有寶箱、3 個普通寶箱、2 個地下城",
+            "T4|Conitos - Oxaeaum|1 個皮革採集點、1 個纖維採集點、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T4|Conitos - Uruxtum|1 個木材採集點、1 個稀有寶箱、6 個普通寶箱、1 個地下城",
+            "T4|Coros - Alieam|1 個礦石採集點、1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T4|Coues - Exakrom|1 個稀有寶箱、8 個普通寶箱、1 個地下城",
+            "T4|Curites - Exakrom|1 個稀有寶箱、8 個普通寶箱、1 個地下城",
+            "T4|Cuyites - Iooinum|2 個礦石採集點、1 個纖維採集點、1 個稀有寶箱、2 個地下城",
+            "T4|Cynitos - Aiagsum|2 個皮革採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T4|Cynos - Oxaeaum|1 個皮革採集點、1 個纖維採集點、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T4|Fasitos - Atezsum|1 個纖維採集點、2 個木材採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T4|Febos - Acalun|1 個皮革採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、3 個地下城",
+            "T4|Feritos - Enomaum|1 個皮革採集點、1 個礦石採集點、1 個纖維採集點、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T4|Fieos - Atezsum|1 個纖維採集點、2 個木材採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T4|Filos - Abalam|2 個稀有寶箱、4 個普通寶箱、1 個地下城",
+            "T4|Firitos - Alodrom|3 個纖維採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T4|Firos - Enomaum|1 個皮革採集點、1 個礦石採集點、1 個纖維採集點、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T4|Fonos - Aiugsum|1 個纖維採集點、1 個木材採集點、2 個石頭採集點、2 個地下城",
+            "T4|Foues - Aeaosum|1 個皮革採集點、1 個礦石採集點、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T4|Fuyitos - Acalun|1 個皮革採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、3 個地下城",
+            "T4|Fynites - Aeaosum|1 個皮革採集點、1 個礦石採集點、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T4|Fynitos - Abalam|2 個稀有寶箱、4 個普通寶箱、1 個地下城",
+            "T4|Fynitos - Aiugsum|1 個纖維採集點、1 個木材採集點、2 個石頭採集點、2 個地下城",
+            "T4|Fynos - Alodrom|3 個纖維採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T4|Hebes - Ouaylos|1 個石頭採集點、1 個稀有寶箱、8 個普通寶箱",
+            "T4|Hebites - Exemrom|1 個皮革採集點、2 個礦石採集點、1 個石頭採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T4|Hieos - Aiigaum|2 個礦石採集點、1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T4|Hilitos - Aiigaum|2 個礦石採集點、1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T4|Honitos - Uxeulum|1 個木材採集點、1 個稀有寶箱、7 個普通寶箱、1 個地下城",
+            "T4|Hurites - Ouaylos|1 個石頭採集點、1 個稀有寶箱、8 個普通寶箱",
+            "T4|Huyos - Uxeulum|1 個木材採集點、1 個稀有寶箱、8 個普通寶箱、1 個地下城",
+            "T4|Hynes - Exemrom|1 個皮革採集點、2 個礦石採集點、1 個石頭採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T4|Oasitos - Aoeuam|1 個礦石採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T4|Oasos - Eraerom|1 個纖維採集點、1 個木材採集點、4 個普通寶箱、2 個地下城",
+            "T4|Oasos - Uromlum|1 個皮革採集點、1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T4|Oebitos - Eraerom|1 個纖維採集點、1 個木材採集點、4 個普通寶箱、2 個地下城",
+            "T4|Oebos - Ixakaum|1 個礦石採集點、4 個普通寶箱、2 個地下城",
+            "T4|Oeritos - Ecunsum|1 個皮革採集點、3 個礦石採集點、1 個纖維採集點、1 個木材採集點、5 個普通寶箱",
+            "T4|Oieitos - Ixakaum|1 個礦石採集點、4 個普通寶箱、2 個地下城",
+            "T4|Oieos - Umiutum|1 個皮革採集點、1 個礦石採集點、1 個石頭採集點、3 個普通寶箱、1 個地下城",
+            "T4|Oonitos - Umiutum|1 個皮革採集點、1 個礦石採集點、1 個石頭採集點、3 個普通寶箱、1 個地下城",
+            "T4|Ooros - Ecunsum|1 個皮革採集點、3 個礦石採集點、1 個纖維採集點、1 個木材採集點、5 個普通寶箱",
+            "T4|Ouyos - Aoeuam|1 個礦石採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T4|Oynitos - Uromlum|1 個皮革採集點、1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T4|Pasos - Avosam|1 個稀有寶箱、3 個普通寶箱、2 個地下城",
+            "T4|Peritos - Avosam|1 個稀有寶箱、3 個普通寶箱、2 個地下城",
+            "T4|Peritos - Oconun|3 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、3 個普通寶箱",
+            "T4|Petitos - Amayam|1 個稀有寶箱、4 個普通寶箱、2 個地下城",
+            "T4|Pieos - Eterrom|1 個皮革採集點、1 個纖維採集點、1 個木材採集點、2 個石頭採集點、6 個普通寶箱",
+            "T4|Pilitos - Eterrom|1 個礦石採集點、1 個纖維採集點、1 個木材採集點、1 個石頭採集點、6 個普通寶箱",
+            "T4|Ponitos - Aiayrom|1 個礦石採集點、1 個木材採集點、1 個石頭採集點、4 個普通寶箱、1 個地下城",
+            "T4|Poros - Aiayrom|1 個礦石採集點、1 個木材採集點、1 個石頭採集點、4 個普通寶箱、1 個地下城",
+            "T4|Poros - Oconun|3 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、3 個普通寶箱",
+            "T4|Pures - Ouozlum|1 個皮革採集點、1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T4|Puros - Amayam|1 個稀有寶箱、4 個普通寶箱、2 個地下城",
+            "T4|Pynites - Ouozlum|1 個皮革採集點、1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T4|Sases - Aoarsum|1 個礦石採集點、1 個纖維採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T4|Sasitos - Umogaum|1 個礦石採集點、2 個木材採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T4|Sebos - Avoirom|1 個纖維採集點、1 個稀有寶箱、8 個普通寶箱、1 個地下城",
+            "T4|Silos - Apenlum|1 個礦石採集點、2 個木材採集點、1 個石頭採集點、5 個普通寶箱",
+            "T4|Siritos - Avoirom|1 個纖維採集點、1 個稀有寶箱、8 個普通寶箱、1 個地下城",
+            "T4|Sonitos - Ayailos|1 個稀有寶箱、7 個普通寶箱、1 個地下城",
+            "T4|Soritos - Apenlum|1 個礦石採集點、2 個木材採集點、1 個石頭採集點、5 個普通寶箱",
+            "T4|Soros - Axaesum|1 個皮革採集點、1 個稀有寶箱、7 個普通寶箱",
+            "T4|Souos - Umogaum|1 個礦石採集點、2 個木材採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T4|Suyitos - Axaesum|1 個皮革採集點、1 個稀有寶箱、8 個普通寶箱",
+            "T4|Synites - Aoarsum|1 個皮革採集點、1 個礦石採集點、2 個纖維採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T4|Synos - Ayailos|1 個稀有寶箱、7 個普通寶箱、1 個地下城",
+            "T4|Tebitos - Igaelum|1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、6 個普通寶箱、1 個地下城",
+            "T4|Teros - Auiusum|1 個皮革採集點、2 個石頭採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T4|Tetitos - Ayoslum|1 個皮革採集點、1 個纖維採集點、1 個稀有寶箱、1 個地下城",
+            "T4|Tetos - Igaelum|1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、7 個普通寶箱、1 個地下城",
+            "T4|Tieos - Ayoslum|1 個皮革採集點、1 個纖維採集點、1 個稀有寶箱、6 個普通寶箱、1 個地下城",
+            "T4|Touos - Uoemtum|1 個礦石採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、6 個普通寶箱",
+            "T4|Turitos - Atatlos|3 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T4|Turitos - Uoemtum|1 個礦石採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、6 個普通寶箱",
+            "T4|Tuyitos - Auiusum|1 個皮革採集點、2 個石頭採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T4|Tynos - Atatlos|3 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T4|Xasos - Aeoilos|3 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T4|Xiles - Aiavlum|1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、6 個普通寶箱",
+            "T4|Xonites - Aiavlum|1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、6 個普通寶箱",
+            "T4|Xouitos - Aeoilos|3 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T4|Xouitos - Eyoztum|1 個皮革採集點、1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、4 個普通寶箱、1 個地下城",
+            "T4|Xouos - Aioblos|1 個石頭採集點、1 個稀有寶箱、5 個普通寶箱、3 個地下城",
+            "T4|Xuros - Eyoztum|1 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、6 個普通寶箱、1 個地下城",
+            "T4|Xuyitos - Aioblos|1 個石頭採集點、1 個稀有寶箱、6 個普通寶箱、2 個地下城",
+
+            // --- 等級 6 (268) ---
+            "T6|Cases - Ugumlos|1 個皮革採集點、1 個礦石採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱、2 個地下城",
+            "T6|Casitos - Atinaum|1 個纖維採集點、1 個大金色寶箱、2 個小金色寶箱、1 個稀有寶箱、3 個普通寶箱",
+            "T6|Casitos - Avaelum|1 個石頭採集點、1 個大金色寶箱、8 個普通寶箱",
+            "T6|Casos - Aximam|2 個礦石採集點、2 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T6|Casos - Ayosrom|1 個皮革採集點、2 個木材採集點、1 個石頭採集點、6 個普通寶箱、1 個地下城",
+            "T6|Cebos - Avemlum|1 個纖維採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T6|Ceritos - Avulsum|1 個礦石採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Cetitos - Aiayrom|1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Cetitos - Avixnum|1 個礦石採集點、1 個纖維採集點、1 個木材採集點、7 個普通寶箱",
+            "T6|Cetitos - Aximam|2 個礦石採集點、2 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T6|Cieites - Ugumlos|1 個皮革採集點、1 個礦石採集點、1 個木材採集點、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Cieitos - Ayosrom|1 個皮革採集點、2 個木材採集點、1 個石頭採集點、6 個普通寶箱、1 個地下城",
+            "T6|Cieos - Atatlum|1 個大金色寶箱、5 個普通寶箱、2 個地下城",
+            "T6|Cilitos - Opodam|1 個纖維採集點、1 個大金色寶箱、2 個小金色寶箱、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T6|Conos - Avaelum|1 個石頭採集點、1 個大金色寶箱、8 個普通寶箱",
+            "T6|Coritos - Avemlum|1 個纖維採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、2 個普通寶箱",
+            "T6|Coros - Aiayrom|1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Coros - Atinaum|1 個纖維採集點、1 個大金色寶箱、2 個小金色寶箱、1 個稀有寶箱、3 個普通寶箱",
+            "T6|Couos - Ayayaum|1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、3 個普通寶箱",
+            "T6|Couos - Opodam|1 個纖維採集點、1 個大金色寶箱、2 個小金色寶箱、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T6|Curitos - Ayayaum|1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、3 個普通寶箱",
+            "T6|Curos - Avulsum|1 個礦石採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Cynitos - Atatlum|1 個大金色寶箱、5 個普通寶箱、2 個地下城",
+            "T6|Cynos - Avixnum|1 個礦石採集點、1 個纖維採集點、1 個木材採集點、7 個普通寶箱",
+            "T6|Fasitos - Oleraum|1 個皮革採集點、1 個礦石採集點、1 個大金色寶箱、2 個小金色寶箱、1 個普通寶箱",
+            "T6|Fasitos - Oyuctum|1 個礦石採集點、1 個石頭採集點、1 個大金色寶箱、2 個小金色寶箱、1 個普通寶箱",
+            "T6|Fasos - Ayiotum|1 個纖維採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Feritos - Osinsum|1 個礦石採集點、1 個大金色寶箱、2 個小金色寶箱、1 個稀有寶箱、1 個地下城",
+            "T6|Feros - Oyuctum|1 個礦石採集點、1 個石頭採集點、1 個大金色寶箱、2 個小金色寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Fetos - Aiaylos|1 個稀有寶箱、6 個普通寶箱、4 個地下城",
+            "T6|Fieites - Unavtum|2 個礦石採集點、1 個稀有寶箱、1 個普通寶箱、3 個地下城",
+            "T6|Fieos - Aiuttum|1 個皮革採集點、1 個礦石採集點、1 個大金色寶箱、2 個小金色寶箱、2 個普通寶箱",
+            "T6|Firos - Aiavam|1 個礦石採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、3 個普通寶箱",
+            "T6|Firos - Osinsum|1 個礦石採集點、1 個大金色寶箱、2 個小金色寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Fonitos - Amaurom|1 個皮革採集點、1 個礦石採集點、1 個木材採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、1 個地下城",
+            "T6|Fonos - Oleraum|1 個皮革採集點、1 個礦石採集點、1 個大金色寶箱、2 個小金色寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Foritos - Aiaylos|1 個稀有寶箱、6 個普通寶箱、4 個地下城",
+            "T6|Foros - Egoisum|1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Fouitos - Aiuttum|1 個皮革採集點、1 個礦石採集點、1 個大金色寶箱、2 個小金色寶箱、2 個普通寶箱",
+            "T6|Fouos - Agosaum|1 個礦石採集點、1 個石頭採集點、1 個稀有寶箱、5 個普通寶箱、1 個地下城",
+            "T6|Fouos - Amaurom|1 個皮革採集點、1 個木材採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Furitos - Aiavam|1 個礦石採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、3 個普通寶箱",
+            "T6|Fuyitos - Ayiotum|1 個纖維採集點、1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Fynes - Unavtum|2 個礦石採集點、1 個纖維採集點、1 個稀有寶箱、3 個地下城",
+            "T6|Fynitos - Agosaum|1 個礦石採集點、1 個石頭採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Fynitos - Egoisum|1 個木材採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Hasitos - Avaolum|1 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、6 個普通寶箱",
+            "T6|Hasitos - Umayaum|2 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Hasos - Agoitum|1 個纖維採集點、1 個木材採集點、1 個石頭採集點、5 個普通寶箱、1 個地下城",
+            "T6|Hasos - Ayousum|1 個皮革採集點、2 個纖維採集點、1 個大金色寶箱、2 個普通寶箱",
+            "T6|Hasos - Inayaum|1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T6|Hasos - Iuimaum|1 個皮革採集點、1 個礦石採集點、2 個木材採集點、5 個普通寶箱、2 個地下城",
+            "T6|Hasos - Osuorom|1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、2 個地下城",
+            "T6|Hebitos - Atontum|1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Hebos - Ulamsum|2 個皮革採集點、1 個木材採集點、1 個石頭採集點、5 個普通寶箱、1 個地下城",
+            "T6|Heritos - Exozlos|3 個皮革採集點、5 個普通寶箱、2 個地下城",
+            "T6|Heritos - Eyoztum|1 個皮革採集點、2 個石頭採集點、1 個稀有寶箱、3 個普通寶箱",
+            "T6|Heritos - Inayaum|1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱、1 個地下城",
+            "T6|Heros - Atoyam|1 個大金色寶箱、1 個稀有寶箱、3 個普通寶箱、3 個地下城",
+            "T6|Hetitos - Iuaerom|2 個皮革採集點、6 個普通寶箱、1 個地下城",
+            "T6|Hieos - Avaolum|1 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、6 個普通寶箱",
+            "T6|Hilites - Ugumtum|1 個皮革採集點、1 個礦石採集點、1 個石頭採集點、7 個普通寶箱",
+            "T6|Hilitos - Osuorom|1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、2 個普通寶箱",
+            "T6|Hiros - Exozlos|3 個皮革採集點、5 個普通寶箱、2 個地下城",
+            "T6|Hiros - Iuaerom|2 個皮革採集點、6 個普通寶箱、1 個地下城",
+            "T6|Honos - Umayaum|2 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Horos - Ohenlum|1 個皮革採集點、1 個木材採集點、1 個大金色寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Hures - Ugumtum|1 個皮革採集點、1 個礦石採集點、1 個石頭採集點、8 個普通寶箱",
+            "T6|Huritos - Iuimaum|1 個皮革採集點、1 個礦石採集點、2 個木材採集點、5 個普通寶箱、2 個地下城",
+            "T6|Huritos - Oiaelos|1 個稀有寶箱、9 個普通寶箱、1 個地下城",
+            "T6|Huros - Atontum|1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Huyes - Ogozlum|2 個皮革採集點、1 個礦石採集點、1 個纖維採集點、5 個普通寶箱、1 個地下城",
+            "T6|Huyitos - Agoitum|1 個纖維採集點、1 個木材採集點、1 個石頭採集點、5 個普通寶箱、1 個地下城",
+            "T6|Huyitos - Ohenlum|1 個皮革採集點、1 個木材採集點、1 個大金色寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Huyos - Eyoztum|1 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱、2 個地下城",
+            "T6|Hynites - Ogozlum|2 個皮革採集點、1 個礦石採集點、1 個纖維採集點、5 個普通寶箱、1 個地下城",
+            "T6|Hynitos - Atoyam|1 個大金色寶箱、1 個稀有寶箱、3 個普通寶箱、3 個地下城",
+            "T6|Hynitos - Ayousum|1 個皮革採集點、2 個纖維採集點、1 個大金色寶箱、2 個普通寶箱",
+            "T6|Hynitos - Ulamsum|2 個皮革採集點、1 個木材採集點、2 個石頭採集點、5 個普通寶箱、1 個地下城",
+            "T6|Hynos - Oiaelos|1 個稀有寶箱、9 個普通寶箱、1 個地下城",
+            "T6|Oebitos - Oyozam|3 個礦石採集點、1 個小金色寶箱、2 個地下城",
+            "T6|Oeritos - Oyexlos|1 個纖維採集點、2 個木材採集點、1 個石頭採集點、1 個小金色寶箱、4 個普通寶箱、2 個地下城",
+            "T6|Oetos - Ofailos|1 個大金色寶箱、4 個普通寶箱、3 個地下城",
+            "T6|Oetos - Oyexlos|1 個纖維採集點、2 個木材採集點、1 個石頭採集點、1 個小金色寶箱、4 個普通寶箱、1 個地下城",
+            "T6|Oires - Oloblum|1 個皮革採集點、1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、2 個地下城",
+            "T6|Oiritos - Eramtum|1 個皮革採集點、1 個礦石採集點、1 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、1 個普通寶箱",
+            "T6|Oiros - Alaiam|1 個大金色寶箱、5 個普通寶箱、2 個地下城",
+            "T6|Ooros - Ataltum|1 個皮革採集點、1 個大金色寶箱、1 個小金色寶箱、5 個普通寶箱",
+            "T6|Oouitos - Alaiam|1 個大金色寶箱、5 個普通寶箱、2 個地下城",
+            "T6|Oures - Araosum|1 個皮革採集點、1 個礦石採集點、1 個纖維採集點、1 個石頭採集點、3 個普通寶箱、1 個地下城",
+            "T6|Ouritos - Ataltum|1 個皮革採集點、1 個大金色寶箱、1 個小金色寶箱、5 個普通寶箱",
+            "T6|Ouritos - Ofailos|1 個大金色寶箱、4 個普通寶箱、3 個地下城",
+            "T6|Oynites - Araosum|1 個皮革採集點、1 個礦石採集點、1 個纖維採集點、1 個石頭採集點、3 個普通寶箱",
+            "T6|Oynites - Oloblum|1 個皮革採集點、1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、2 個地下城",
+            "T6|Oynos - Eramtum|1 個礦石採集點、2 個木材採集點、1 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、1 個普通寶箱",
+            "T6|Oynos - Oyozam|3 個礦石採集點、1 個木材採集點、1 個小金色寶箱、1 個稀有寶箱、2 個地下城",
+            "T6|Pebos - Avosrom|1 個皮革採集點、3 個普通寶箱、3 個地下城",
+            "T6|Peros - Aiataum|1 個皮革採集點、1 個石頭採集點、4 個普通寶箱、3 個地下城",
+            "T6|Petitos - Avosrom|1 個皮革採集點、3 個普通寶箱、3 個地下城",
+            "T6|Petos - Aietam|1 個纖維採集點、1 個木材採集點、1 個大金色寶箱、3 個小金色寶箱、1 個普通寶箱",
+            "T6|Pieos - Ofairom|1 個礦石採集點、1 個大金色寶箱、5 個普通寶箱、1 個地下城",
+            "T6|Pirites - Unatam|1 個纖維採集點、1 個木材採集點、1 個大金色寶箱、1 個小金色寶箱、2 個普通寶箱、1 個地下城",
+            "T6|Piritos - Ofavam|1 個大金色寶箱、3 個普通寶箱、4 個地下城",
+            "T6|Piritos - Opabrom|1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、4 個普通寶箱、1 個地下城",
+            "T6|Poues - Unatam|1 個纖維採集點、1 個木材採集點、1 個大金色寶箱、1 個小金色寶箱、2 個普通寶箱、1 個地下城",
+            "T6|Pouitos - Ofairom|1 個礦石採集點、1 個大金色寶箱、4 個普通寶箱、1 個地下城",
+            "T6|Puros - Ofavam|1 個大金色寶箱、3 個普通寶箱、4 個地下城",
+            "T6|Puyitos - Aiataum|1 個皮革採集點、1 個石頭採集點、3 個普通寶箱、2 個地下城",
+            "T6|Pynitos - Aietam|1 個纖維採集點、1 個木材採集點、1 個大金色寶箱、2 個小金色寶箱、1 個普通寶箱",
+            "T6|Pynos - Opabrom|1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、4 個普通寶箱、1 個地下城",
+            "T6|Qiient - Al - Odesum|1 個木材採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Qiient - Al - Qinsis|1 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - Al - Tersas|1 個礦石採集點、1 個木材採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - Al - Viesis|2 個皮革採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - Al - Vynsis|1 個纖維採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - Et - Nusas|1 個皮革採集點、1 個礦石採集點、5 個普通寶箱",
+            "T6|Qiient - Et - Odetis|1 個皮革採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Qiient - Et - Qinsum|2 個纖維採集點、5 個普通寶箱",
+            "T6|Qiient - Et - Tertum|1 個纖維採集點、1 個木材採集點、5 個普通寶箱",
+            "T6|Qiient - In - Nutis|1 個纖維採集點、1 個木材採集點、5 個普通寶箱",
+            "T6|Qiient - In - Qinsis|1 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - In - Viesis|2 個皮革採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - Nutis|1 個纖維採集點、1 個木材採集點、5 個普通寶箱",
+            "T6|Qiient - Oc - Odetum|1 個礦石採集點、1 個木材採集點、5 個普通寶箱",
+            "T6|Qiient - Odesas|1 個皮革採集點、1 個礦石採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - Qi - Nusom|1 個礦石採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - Qi - Tersas|1 個礦石採集點、1 個木材採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - Qi - Vynsis|1 個纖維採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - Qinsum|2 個纖維採集點、5 個普通寶箱",
+            "T6|Qiient - Sa - Odetis|1 個皮革採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Qiient - Si - Nusas|1 個皮革採集點、1 個礦石採集點、6 個普通寶箱",
+            "T6|Qiient - Si - Nusas|1 個皮革採集點、1 個礦石採集點、5 個普通寶箱",
+            "T6|Qiient - Si - Odesum|4 個皮革採集點、1 個木材採集點、1 個稀有寶箱",
+            "T6|Qiient - Si - Tertum|1 個纖維採集點、1 個木材採集點、5 個普通寶箱",
+            "T6|Qiient - Tersom|1 個木材採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiient - Vyntum|1 個礦石採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Qiient Qi Odesas|1 個皮革採集點、1 個礦石採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiitun - Al - Duosum|1 個纖維採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiitun - Duosum|1 個纖維採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Qiitun - Et - Vietis|1 個石頭採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Qiitun - Et - Vynsom|1 個皮革採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Qiitun - Si - Vynsom|1 個皮革採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Qiitun - Vietis|1 個石頭採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Quaent - Al - Nusis|1 個石頭採集點、1 個稀有寶箱",
+            "T6|Quaent - Al - Nusis|1 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Quaent - Al - Odesum|1 個纖維採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Quaent - Al - Qintis|1 個木材採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Quaent - Al - Tersis|1 個皮革採集點、1 個礦石採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Quaent - Al - Viesom|2 個礦石採集點、5 個普通寶箱",
+            "T6|Quaent - Al - Vynsum|1 個皮革採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Quaent - In - Nusis|1 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Quaent - In - Odesum|1 個纖維採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Quaent - Qintis|1 個木材採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Quaent - Tersis|1 個皮革採集點、1 個礦石採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Quaent - Viesom|2 個礦石採集點、5 個普通寶箱",
+            "T6|Quaent - Vynsum|1 個皮革採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Quatun - Et - Nusas|2 個石頭採集點、5 個普通寶箱",
+            "T6|Quatun - Et - Odetum|1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Quatun - Nusas|2 個石頭採集點、5 個普通寶箱",
+            "T6|Quatun - Odetum|1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Sases - Avuotum|1 個皮革採集點、1 個礦石採集點、1 個纖維採集點、6 個普通寶箱",
+            "T6|Sasitos - Oyarlum|1 個皮革採集點、1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、2 個普通寶箱",
+            "T6|Sasitos - Ugersum|2 個木材採集點、5 個普通寶箱、2 個地下城",
+            "T6|Sasos - Egeylos|1 個礦石採集點、1 個纖維採集點、1 個木材採集點、6 個普通寶箱、1 個地下城",
+            "T6|Sasos - Oiozlum|1 個礦石採集點、1 個石頭採集點、1 個大金色寶箱、2 個小金色寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Sebos - Ugersum|2 個木材採集點、5 個普通寶箱、2 個地下城",
+            "T6|Secent - Al - Duosom|1 個礦石採集點、1 個木材採集點、6 個普通寶箱",
+            "T6|Secent - Al - Nutum|1 個礦石採集點、1 個木材採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Secent - Al - Qinsom|1 個皮革採集點、1 個礦石採集點、5 個普通寶箱",
+            "T6|Secent - Al - Tersum|1 個纖維採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Secent - Al - Viesum|2 個纖維採集點、5 個普通寶箱",
+            "T6|Secent - Duosom|1 個礦石採集點、1 個木材採集點、5 個普通寶箱",
+            "T6|Secent - Et - Odesis|1 個皮革採集點、1 個纖維採集點、5 個普通寶箱",
+            "T6|Secent - Et - Qinsas|1 個礦石採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Secent - Et - Vyntum|2 個木材採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Secent - In - Tersum|1 個纖維採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Secent - Nutum|1 個礦石採集點、1 個木材採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Secent - Odesom|1 個礦石採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Secent - Qi - Qinsom|1 個皮革採集點、1 個礦石採集點、5 個普通寶箱",
+            "T6|Secent - Sa - Odesis|1 個皮革採集點、1 個纖維採集點、5 個普通寶箱",
+            "T6|Secent - Si - Odetis|1 個石頭採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Secent - Si - Qinsas|1 個礦石採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Secent - Viesum|2 個纖維採集點、5 個普通寶箱",
+            "T6|Secent - Vyntum|2 個木材採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Sectun - Et - Tersas|1 個礦石採集點、1 個木材採集點、5 個普通寶箱",
+            "T6|Sectun - In - Odesis|1 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Sectun - In - Qinsom|1 個石頭採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Sectun - In - Vyntis|1 個皮革採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Sectun - Oc - Odesis|1 個皮革採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Sectun - Qinsom|1 個石頭採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Sectun - Tersas|1 個礦石採集點、1 個木材採集點、5 個普通寶箱",
+            "T6|Seritos - Egeylos|1 個礦石採集點、1 個纖維採集點、1 個木材採集點、6 個普通寶箱、1 個地下城",
+            "T6|Seritos - Onaytum|2 個纖維採集點、1 個大金色寶箱、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Setent - Al - Duosas|1 個礦石採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Setent - Al - Qinsum|1 個纖維採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Setent - Al - Vietis|1 個木材採集點、2 個稀有寶箱",
+            "T6|Setent - Duosas|1 個礦石採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Setent - Et - Nusum|1 個纖維採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Setent - Et - Qintis|2 個木材採集點、5 個普通寶箱",
+            "T6|Setent - In - Qinsum|1 個纖維採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Setent - Nusum|1 個纖維採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Setent - Qintis|2 個木材採集點、5 個普通寶箱",
+            "T6|Setent - Vietis|1 個木材採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Setitos - Obobrom|1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T6|Setos - Aiaitum|1 個礦石採集點、1 個木材採集點、1 個大金色寶箱、2 個普通寶箱、1 個地下城",
+            "T6|Setos - Avamsum|1 個皮革採集點、1 個木材採集點、6 個普通寶箱、1 個地下城",
+            "T6|Settun - Al - Nusis|1 個皮革採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Settun - Al - Odetum|1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Settun - Al - Vyntis|1 個皮革採集點、1 個石頭採集點、5 個普通寶箱",
+            "T6|Settun - Et - Odetum|1 個纖維採集點、1 個木材採集點、5 個普通寶箱",
+            "T6|Settun - In - Nusis|1 個皮革採集點、1 個稀有寶箱、5 個普通寶箱",
+            "T6|Settun - In - Odetum|1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Settun - Odetum|1 個纖維採集點、1 個木材採集點、5 個普通寶箱",
+            "T6|Settun - Tersom|1 個礦石採集點、2 個稀有寶箱、1 個普通寶箱",
+            "T6|Settun - Vynsis|2 個皮革採集點、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Sieos - Ofugtum|1 個石頭採集點、2 個大金色寶箱、1 個小金色寶箱、2 個普通寶箱、1 個地下城",
+            "T6|Silos - Oyarlum|1 個皮革採集點、1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、1 個普通寶箱、2 個地下城",
+            "T6|Siros - Obobrom|1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T6|Siros - Ofurlos|2 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Soritos - Aiaitum|1 個礦石採集點、1 個木材採集點、1 個大金色寶箱、2 個普通寶箱、1 個地下城",
+            "T6|Soritos - Avamsum|1 個皮革採集點、1 個木材採集點、6 個普通寶箱、1 個地下城",
+            "T6|Soues - Uzurtum|1 個礦石採集點、2 個纖維採集點、1 個大金色寶箱、2 個小金色寶箱、1 個地下城",
+            "T6|Souitos - Oiozlum|1 個礦石採集點、1 個石頭採集點、1 個大金色寶箱、2 個小金色寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Souos - Availos|1 個纖維採集點、1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、3 個普通寶箱",
+            "T6|Souos - Ososlos|2 個稀有寶箱、4 個普通寶箱、2 個地下城",
+            "T6|Suyites - Avuotum|1 個皮革採集點、1 個礦石採集點、1 個纖維採集點、6 個普通寶箱",
+            "T6|Suyites - Uzurtum|1 個礦石採集點、2 個纖維採集點、1 個大金色寶箱、2 個小金色寶箱、1 個地下城",
+            "T6|Suyitos - Ofugtum|1 個石頭採集點、2 個大金色寶箱、1 個小金色寶箱、2 個普通寶箱、1 個地下城",
+            "T6|Suyos - Onaytum|2 個纖維採集點、1 個大金色寶箱、1 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Synitos - Availos|1 個纖維採集點、1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、3 個普通寶箱",
+            "T6|Synitos - Ofurlos|2 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Synitos - Ososlos|2 個稀有寶箱、4 個普通寶箱、2 個地下城",
+            "T6|Tasitos - Obayam|3 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Tasitos - Ulaurom|2 個礦石採集點、1 個纖維採集點、8 個普通寶箱、1 個地下城",
+            "T6|Tasos - Iriglos|1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、5 個普通寶箱",
+            "T6|Tebitos - Odoxlum|2 個纖維採集點、1 個木材採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Tetos - Ulaurom|2 個礦石採集點、1 個纖維採集點、8 個普通寶箱、1 個地下城",
+            "T6|Tieitos - Eyexrom|1 個皮革採集點、1 個纖維採集點、2 個石頭採集點、2 個稀有寶箱、2 個地下城",
+            "T6|Tieitos - Ouultum|2 個皮革採集點、2 個礦石採集點、1 個小金色寶箱、4 個普通寶箱",
+            "T6|Tiros - Odoxlum|2 個纖維採集點、1 個木材採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、1 個普通寶箱",
+            "T6|Tiros - Ouultum|2 個皮革採集點、2 個礦石採集點、1 個小金色寶箱、4 個普通寶箱",
+            "T6|Tonitos - Igurlum|1 個礦石採集點、1 個石頭採集點、1 個大金色寶箱、1 個稀有寶箱、1 個普通寶箱、2 個地下城",
+            "T6|Tonitos - Uxavrom|2 個石頭採集點、1 個小金色寶箱、4 個普通寶箱、1 個地下城",
+            "T6|Tonos - Obayam|3 個稀有寶箱、3 個普通寶箱、1 個地下城",
+            "T6|Toritos - Iriglos|1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、5 個普通寶箱",
+            "T6|Tynos - Eyexrom|1 個皮革採集點、1 個纖維採集點、2 個石頭採集點、1 個稀有寶箱、1 個地下城",
+            "T6|Tynos - Igurlum|1 個礦石採集點、1 個石頭採集點、1 個大金色寶箱、1 個稀有寶箱、1 個普通寶箱、2 個地下城",
+            "T6|Tynos - Uxavrom|2 個石頭採集點、1 個小金色寶箱、1 個稀有寶箱、4 個普通寶箱、1 個地下城",
+            "T6|Xases - Ataglos|1 個纖維採集點、1 個木材採集點、1 個大金色寶箱、1 個稀有寶箱、3 個普通寶箱",
+            "T6|Xases - Oxoulum|1 個皮革採集點、1 個木材採集點、1 個稀有寶箱、5 個普通寶箱、1 個地下城",
+            "T6|Xasos - Aoemaum|1 個皮革採集點、1 個礦石採集點、1 個纖維採集點、1 個木材採集點、1 個小金色寶箱、4 個普通寶箱、1 個地下城",
+            "T6|Xasos - Oneulum|2 個皮革採集點、1 個大金色寶箱、1 個小金色寶箱、2 個稀有寶箱、1 個地下城",
+            "T6|Xebitos - Oyogam|2 個石頭採集點、1 個大金色寶箱、2 個稀有寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Xebos - Emimsum|2 個礦石採集點、1 個木材採集點、1 個石頭採集點、4 個普通寶箱",
+            "T6|Xebos - Exostum|1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、5 個普通寶箱、1 個地下城",
+            "T6|Xerites - Oxoulum|1 個皮革採集點、1 個木材採集點、1 個稀有寶箱、5 個普通寶箱、1 個地下城",
+            "T6|Xetitos - Emimsum|2 個礦石採集點、1 個木材採集點、1 個石頭採集點、2 個普通寶箱、1 個地下城",
+            "T6|Xetitos - Oneulum|2 個皮革採集點、1 個大金色寶箱、1 個小金色寶箱、2 個稀有寶箱、1 個地下城",
+            "T6|Xetos - Obursum|1 個皮革採集點、1 個礦石採集點、1 個稀有寶箱、5 個普通寶箱、1 個地下城",
+            "T6|Xilitos - Aoemaum|1 個皮革採集點、1 個礦石採集點、1 個纖維採集點、1 個木材採集點、1 個小金色寶箱、4 個普通寶箱、1 個地下城",
+            "T6|Xilos - Osayam|1 個大金色寶箱、2 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T6|Xiros - Aiairom|1 個礦石採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、2 個普通寶箱",
+            "T6|Xoritos - Aiairom|1 個礦石採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、2 個普通寶箱",
+            "T6|Xoritos - Exostum|1 個纖維採集點、1 個木材採集點、1 個稀有寶箱、5 個普通寶箱、1 個地下城",
+            "T6|Xoritos - Osayam|1 個大金色寶箱、2 個稀有寶箱、2 個普通寶箱、2 個地下城",
+            "T6|Xurites - Ataglos|1 個纖維採集點、1 個木材採集點、1 個大金色寶箱、1 個稀有寶箱、3 個普通寶箱",
+            "T6|Xynitos - Obursum|1 個皮革採集點、1 個礦石採集點、1 個稀有寶箱、5 個普通寶箱、1 個地下城",
+            "T6|Xynos - Oyogam|2 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、2 個稀有寶箱、1 個普通寶箱、1 個地下城",
+
+            // --- 等級 8 (30) ---
+            "T8|Cieitos - Otatrom|2 個木材採集點、1 個大金色寶箱、1 個小金色寶箱、6 個普通寶箱",
+            "T8|Cilos - Otatrom|2 個木材採集點、1 個大金色寶箱、1 個小金色寶箱、6 個普通寶箱",
+            "T8|Fasites - Azazsum|2 個礦石採集點、1 個纖維採集點、7 個普通寶箱",
+            "T8|Febites - Opavun|1 個木材採集點、2 個大金色寶箱、1 個小金色寶箱、2 個普通寶箱、2 個地下城",
+            "T8|Ferites - Ohohtum|2 個石頭採集點、6 個普通寶箱、2 個地下城",
+            "T8|Fiees - Ohohtum|2 個石頭採集點、6 個普通寶箱、2 個地下城",
+            "T8|Files - Azazsum|2 個礦石採集點、1 個纖維採集點、7 個普通寶箱",
+            "T8|Filites - Izohun|1 個皮革採集點、1 個稀有寶箱、5 個普通寶箱、1 個地下城",
+            "T8|Filitos - Uzazlum|1 個皮革採集點、1 個礦石採集點、1 個纖維採集點、1 個石頭採集點、6 個普通寶箱",
+            "T8|Firos - Ezatam|1 個纖維採集點、1 個大金色寶箱、1 個稀有寶箱、4 個普通寶箱",
+            "T8|Fones - Opavun|1 個木材採集點、2 個大金色寶箱、1 個小金色寶箱、2 個普通寶箱、2 個地下城",
+            "T8|Foros - Uzazlum|1 個皮革採集點、1 個礦石採集點、1 個纖維採集點、1 個石頭採集點、6 個普通寶箱",
+            "T8|Fuyes - Izohun|1 個皮革採集點、1 個稀有寶箱、5 個普通寶箱、1 個地下城",
+            "T8|Fynitos - Ezatam|1 個纖維採集點、1 個大金色寶箱、1 個稀有寶箱、4 個普通寶箱",
+            "T8|Hiles - Izizaum|2 個木材採集點、1 個石頭採集點、5 個普通寶箱、1 個地下城",
+            "T8|Honites - Izizaum|2 個木材採集點、1 個石頭採集點、1 個地下城",
+            "T8|Honos - Oyezam|1 個皮革採集點、1 個大金色寶箱、5 個普通寶箱、1 個地下城",
+            "T8|Hurites - Ieatun|1 個皮革採集點、1 個大金色寶箱、2 個普通寶箱",
+            "T8|Hynes - Ieatun|1 個皮革採集點、1 個大金色寶箱、2 個普通寶箱",
+            "T8|Hynitos - Oyezam|1 個皮革採集點、1 個大金色寶箱、5 個普通寶箱、2 個地下城",
+            "T8|Sasos - Abizaum|1 個皮革採集點、1 個礦石採集點、1 個大金色寶箱、2 個小金色寶箱、2 個普通寶箱",
+            "T8|Sebos - Oyohun|1 個纖維採集點、1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、2 個普通寶箱、2 個地下城",
+            "T8|Silitos - Abizaum|1 個皮革採集點、1 個礦石採集點、1 個大金色寶箱、2 個小金色寶箱、2 個普通寶箱",
+            "T8|Siritos - Oyohun|1 個纖維採集點、1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、2 個普通寶箱",
+            "T8|Suyitos - Oyarlos|1 個礦石採集點、1 個石頭採集點、6 個普通寶箱、1 個地下城",
+            "T8|Synos - Oyarlos|1 個礦石採集點、1 個石頭採集點、6 個普通寶箱、1 個地下城",
+            "T8|Tilitos - Ataglos|1 個皮革採集點、1 個稀有寶箱、9 個普通寶箱、1 個地下城",
+            "T8|Tonos - Aboysum|1 個礦石採集點、2 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、1 個普通寶箱、1 個地下城",
+            "T8|Touos - Ataglos|1 個皮革採集點、1 個稀有寶箱、9 個普通寶箱、1 個地下城",
+            "T8|Tuyitos - Aboysum|1 個礦石採集點、2 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、3 個普通寶箱、1 個地下城"
         ];
 
-        const MIDDLES = ['Al', 'Es', 'Un', 'Or', 'An'];
+        let ALL_MAPS = [];
 
-        const SUFFIXES = [
-            { name: 'Atatlum', tier: 'T8', gold: 2, blue: 3, green: 2, rabbit: 2 },
-            { name: 'Obaelos', tier: 'T8', gold: 2, blue: 2, green: 3, rabbit: 1 },
-            { name: 'Vynsum', tier: 'T8', gold: 2, blue: 3, green: 2, rabbit: 2 },
-            { name: 'Nusis', tier: 'T7', gold: 1, blue: 3, green: 2, rabbit: 2 },
-            { name: 'Viesis', tier: 'T8', gold: 2, blue: 2, green: 2, rabbit: 1 },
-            { name: 'Tosis', tier: 'T7', gold: 1, blue: 3, green: 3, rabbit: 2 },
-            { name: 'Kalam', tier: 'T7', gold: 1, blue: 2, green: 3, rabbit: 1 },
-            { name: 'Qoton', tier: 'T6', gold: 1, blue: 2, green: 4, rabbit: 2 },
-            { name: 'Ustos', tier: 'T6', gold: 0, blue: 3, green: 4, rabbit: 3 },
-            { name: 'Ralos', tier: 'T6', gold: 1, blue: 2, green: 3, rabbit: 1 },
-            { name: 'Olos', tier: 'T5', gold: 0, blue: 1, green: 5, rabbit: 3 },
-            { name: 'Amos', tier: 'T4', gold: 0, blue: 1, green: 6, rabbit: 2 }
-        ];
-
-        const RESOURCE_SPECS = [
-            { key: 'ore', label: '礦石', icon: 'fa-mountain', color: '#94a3b8' },
-            { key: 'wood', label: '木材', icon: 'fa-tree', color: '#4ade80' },
-            { key: 'fiber', label: '纖維', icon: 'fa-wheat-awn', color: '#c084fc' },
-            { key: 'hide', label: '皮革', icon: 'fa-shield', color: '#fb923c' },
-            { key: 'rock', label: '石材', icon: 'fa-cubes', color: '#e2e8f0' }
-        ];
-
-        function hashStr(str) {
-            let h = 2166136261;
-            for (let i = 0; i < str.length; i++) {
-                h ^= str.charCodeAt(i);
-                h = Math.imul(h, 16777619);
-            }
-            return Math.abs(h);
-        }
-
-        function createRng(seed) {
-            let s = (seed % 2147483647) || 1;
-            return function () {
-                s = (s * 16807) % 2147483647;
-                return (s - 1) / 2147483646;
+        function normalizeMapName(rawName) {
+            const parts = rawName
+                .trim()
+                .split('-')
+                .join(' ')
+                .split(/\s+/)
+                .filter(Boolean);
+            return {
+                displayName: parts.join('-'),
+                parts
             };
         }
 
-        const ALL_MAPS = [];
+        function parseMapStats(detailStr) {
+            const stats = {
+                hide: 0,
+                ore: 0,
+                fiber: 0,
+                wood: 0,
+                stone: 0,
+                bigGoldChest: 0,
+                smallGoldChest: 0,
+                rareChest: 0,
+                normalChest: 0,
+                dungeon: 0,
+                rawText: detailStr || ''
+            };
+
+            const segments = (detailStr || '').split('、').map(s => s.trim()).filter(Boolean);
+            segments.forEach(seg => {
+                const match = seg.match(/(\d+)\s*個(.+)/);
+                if (!match) return;
+                const count = parseInt(match[1], 10) || 0;
+                const label = match[2].trim();
+
+                if (label.includes('皮革')) stats.hide += count;
+                else if (label.includes('礦石')) stats.ore += count;
+                else if (label.includes('纖維')) stats.fiber += count;
+                else if (label.includes('木材')) stats.wood += count;
+                else if (label.includes('石頭')) stats.stone += count;
+                else if (label.includes('大金色寶箱')) stats.bigGoldChest += count;
+                else if (label.includes('小金色寶箱')) stats.smallGoldChest += count;
+                else if (label.includes('稀有寶箱')) stats.rareChest += count;
+                else if (label.includes('普通寶箱')) stats.normalChest += count;
+                else if (label.includes('地下城')) stats.dungeon += count;
+            });
+
+            return stats;
+        }
 
         function initMapDatabase() {
-            const seenNames = new Set();
+            const seen = new Set();
+            const list = [];
 
-            // 明確納入範例地圖、地堡圖，以及容易漏收的阿瓦隆通道-皇家大陸（皇城連接圖）
-            const explicitMaps = [
-                { name: 'Secent-Atatlum', tier: 'T8', isHideout: false, gold: 2, blue: 3, green: 2, rabbit: 2 },
-                { name: 'Setitos-Obaelos', tier: 'T7', isHideout: false, gold: 1, blue: 2, green: 3, rabbit: 2 },
-                { name: 'Quaent-Al-Vynsum', tier: 'T8', isHideout: true, gold: 2, blue: 3, green: 2, rabbit: 1 },
-                { name: 'Settun-Al-Nusis', tier: 'T8', isHideout: true, gold: 2, blue: 2, green: 2, rabbit: 2 },
-                { name: 'Secent-Al-Viesis', tier: 'T8', isHideout: true, gold: 2, blue: 3, green: 1, rabbit: 1 },
+            RAW_MAP_LINES.forEach(line => {
+                const [tierRaw, nameRaw, detailRaw] = line.split('|');
+                const tier = (tierRaw || 'T6').trim();
+                const { displayName, parts } = normalizeMapName(nameRaw || '');
+                if (!displayName || seen.has(displayName)) return;
+                seen.add(displayName);
 
-                // 阿瓦隆通道 - 皇家大陸 / 特殊連接圖（依實際查詢與命名補齊）
-                { name: 'Ceres-Iooinum', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Ceros-Aeaylum', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Ceritos-Avulsum', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Coues-Exakrom', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Cetitos-Aiayrom', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Curites-Exakrom', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Cieitos-Ayosrom', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Cieitos-Otatrom', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Sectun-Tersas', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Sectun-Et-Tersas', tier: 'T6', isHideout: true, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Secent-Al-Tersum', tier: 'T6', isHideout: true, gold: 0, blue: 1, green: 0, rabbit: 0 },
-                { name: 'Secent-In-Tersum', tier: 'T6', isHideout: true, gold: 0, blue: 1, green: 0, rabbit: 0 }
-            ];
+                const stats = parseMapStats(detailRaw || '');
+                const isHideout = parts.length >= 3;
+                const goldTotal = stats.bigGoldChest + stats.smallGoldChest;
+                const blueTotal = stats.rareChest;
+                const greenTotal = stats.normalChest;
 
-            function registerMap(raw) {
-                if (seenNames.has(raw.name)) return;
-                seenNames.add(raw.name);
+                const resources = [
+                    { key: 'hide', label: '皮革採集點', icon: 'fa-shield-halved', count: stats.hide },
+                    { key: 'ore', label: '礦石採集點', icon: 'fa-gem', count: stats.ore },
+                    { key: 'fiber', label: '纖維採集點', icon: 'fa-wheat-awn', count: stats.fiber },
+                    { key: 'wood', label: '木材採集點', icon: 'fa-tree', count: stats.wood },
+                    { key: 'stone', label: '石頭採集點', icon: 'fa-cubes', count: stats.stone }
+                ];
 
-                const parts = raw.name.split('-');
-                const isHideout = parts.length === 3 || Boolean(raw.isHideout);
-                const seed = hashStr(raw.name);
-                const rng = createRng(seed);
-
-                const mainA = seed % RESOURCE_SPECS.length;
-                const mainB = (seed + 2) % RESOURCE_SPECS.length;
-                const midIdx = (seed + 4) % RESOURCE_SPECS.length;
-
-                const resources = RESOURCE_SPECS.map((spec, idx) => {
-                    let density = 0; // 0: 無, 1: 少, 2: 中, 3: 多
-                    if (idx === mainA || idx === mainB) density = 3;
-                    else if (idx === midIdx) density = 2;
-                    else density = rng() > 0.5 ? 1 : 0;
-                    return { ...spec, density };
-                });
-
-                const tierNum = parseInt(raw.tier.replace('T', ''), 10);
-                const minTier = Math.max(4, tierNum - 2);
-
-                ALL_MAPS.push({
-                    name: raw.name,
+                list.push({
+                    name: displayName,
                     parts,
+                    tier,
                     isHideout,
-                    tier: raw.tier,
-                    rabbitCount: raw.rabbit,
-                    goldCount: raw.gold,
-                    blueCount: raw.blue,
-                    greenCount: raw.green,
-                    resourceTierRange: `T${minTier} - ${raw.tier}`,
-                    resources,
-                    seed
-                });
-            }
-
-            explicitMaps.forEach(registerMap);
-
-            // 生成一般兩段式與三段式地堡地圖（確保 S 開頭與各字母齊全）
-            PREFIXES.forEach((prefix, pIdx) => {
-                SUFFIXES.forEach((suf, sIdx) => {
-                    // 兩段式地圖
-                    const twoPartName = `${prefix}-${suf.name}`;
-                    const rng = createRng(hashStr(twoPartName));
-                    registerMap({
-                        name: twoPartName,
-                        tier: suf.tier,
-                        isHideout: false,
-                        gold: suf.gold,
-                        blue: suf.blue,
-                        green: suf.green,
-                        rabbit: rng() > 0.25 ? suf.rabbit : 0
-                    });
-
-                    // 三段式地堡地圖（包含 S 開頭如 Settun-Al-Nusis、Selos-Es-Vynsum 等）
-                    if ((pIdx + sIdx) % 3 === 0 || prefix.startsWith('S')) {
-                        const mid = MIDDLES[(pIdx + sIdx) % MIDDLES.length];
-                        const threePartName = `${prefix}-${mid}-${suf.name}`;
-                        const hiTier = suf.tier === 'T4' || suf.tier === 'T5' ? 'T6' : suf.tier;
-                        registerMap({
-                            name: threePartName,
-                            tier: hiTier,
-                            isHideout: true,
-                            gold: Math.max(1, suf.gold),
-                            blue: Math.max(2, suf.blue),
-                            green: suf.green,
-                            rabbit: suf.rabbit
-                        });
-                    }
+                    rabbitCount: 0,
+                    goldCount: goldTotal,
+                    blueCount: blueTotal,
+                    greenCount: greenTotal,
+                    bigGoldChest: stats.bigGoldChest,
+                    smallGoldChest: stats.smallGoldChest,
+                    rareChest: stats.rareChest,
+                    normalChest: stats.normalChest,
+                    dungeonCount: stats.dungeon,
+                    rawSummary: stats.rawText,
+                    resources
                 });
             });
 
-            ALL_MAPS.sort((a, b) => a.name.localeCompare(b.name));
+            ALL_MAPS = list;
         }
- 
+
         // =========================================================================
-        // 2. 智慧搜尋引擎（完全不分大小寫）
-        //    - 單一英文字母（如 's' 或 'S'）：只顯示以該字母開頭的地圖
-        //    - 兩段式一般地圖：支援「前三後三」（如 "sec lum" / "seclum"）與「前一後一」（如 "s m" / "sm"）
-        //    - 三段式地堡地圖：支援「前三中三後三」與「前一中一後一」
-        //    - 一般子字串與中文關鍵字（兔仔洞、金台、藍台、地堡、採集點）
+        // 2. 智慧搜尋邏輯（支援每段開頭前 3 碼、首字母縮寫、連字號與空白）
         // =========================================================================
-        function matchesSmartQuery(mapItem, rawQuery) {
-            const q = rawQuery.trim().toLowerCase();
+        function matchesSmartQuery(item, rawQuery) {
+            const q = (rawQuery || '').trim().toLowerCase();
             if (!q) return true;
 
-            const nameLower = mapItem.name.toLowerCase();
-            const partsLower = mapItem.parts.map(p => p.toLowerCase());
+            const nameLower = item.name.toLowerCase();
+            const partsLower = item.parts.map(p => p.toLowerCase());
+            const compactName = nameLower.replace(/[^a-z0-9]/g, '');
+            const compactQuery = q.replace(/[^a-z0-9]/g, '');
 
-            // 規則 1：單一英文字母開頭（例如輸入 "s" 或 "S"），只跳出該字母開頭的地圖
             if (/^[a-z]$/.test(q)) {
-                return nameLower.startsWith(q);
+                return partsLower[0] && partsLower[0].startsWith(q);
             }
 
-            // 中文關鍵字支援
-            if (q === '兔仔洞' || q === '兔洞') return mapItem.rabbitCount > 0;
-            if (q === '金台') return mapItem.goldCount > 0;
-            if (q === '藍台') return mapItem.blueCount > 0;
-            if (q === '地堡') return mapItem.isHideout;
-            if (mapItem.resources.some(r => r.density > 0 && r.label === q)) return true;
-
-            // 拆解空白或連字號分段，以及純字母緊湊字串
-            const tokens = q.split(/[\s\-/]+/).filter(Boolean);
-            const alphaCompact = q.replace(/[^a-z]/g, '');
-
-            // 規則 2：三段式地堡地圖（每段開頭前 3 碼：段1前3 + 段2前3 + 段3前3，例如 "aet al oba" 或 "aetaloba"）
-            if (partsLower.length === 3) {
-                const [p0, p1, p2] = partsLower;
-                const f3 = p0.slice(0, 3);
-                const m3 = p1.slice(0, 3);
-                const b3 = p2.slice(0, 3); // 第三段開頭前 3 碼
-                const l3 = p2.slice(-3);   // 保留舊版尾端 3 碼相容
-
-                const f1 = p0.slice(0, 1);
-                const m1 = p1.slice(0, 1);
-                const b1 = p2.slice(0, 1); // 第三段開頭第 1 碼
-                const l1 = p2.slice(-1);
-
-                // 三個詞根分開輸入（例如 "aet al oba" 或 "a a o"）
-                if (tokens.length === 3) {
-                    const [t0, t1, t2] = tokens;
-                    const matchAllFront3 = t0.length >= 2 && t1.length >= 2 && t2.length >= 2 &&
-                        p0.startsWith(t0.slice(0, 3)) && p1.startsWith(t1.slice(0, 3)) && p2.startsWith(t2.slice(0, 3));
-                    const matchOld3 = t0.length >= 2 && t1.length >= 2 && t2.length >= 2 &&
-                        p0.startsWith(t0.slice(0, 3)) && p1.startsWith(t1.slice(0, 3)) && p2.endsWith(t2.slice(-3));
-                    const match1 = t0.length === 1 && t1.length === 1 && t2.length === 1 &&
-                        t0 === f1 && t1 === m1 && (t2 === b1 || t2 === l1);
-                    if (matchAllFront3 || matchOld3 || match1) return true;
-                }
-
-                // 緊湊輸入（例如 "aetaloba" 或 "aao"）
-                if (alphaCompact.length === 9 && (alphaCompact === `${f3}${m3}${b3}` || alphaCompact === `${f3}${m3}${l3}`)) return true;
-                if (alphaCompact.length === 3 && (alphaCompact === `${f1}${m1}${b1}` || alphaCompact === `${f1}${m1}${l1}`)) return true;
-            }
-
-            // 規則 3：兩段式一般地圖（每段開頭前 3 碼：段1前3 + 段2前3，例如 "cer ioo" 或 "cerioo"）
-            if (partsLower.length === 2) {
-                const [p0, p1] = partsLower;
-                const f3 = p0.slice(0, 3);
-                const b3 = p1.slice(0, 3); // 第二段開頭前 3 碼
-                const l3 = p1.slice(-3);   // 保留舊版尾端 3 碼相容
-
-                const f1 = p0.slice(0, 1);
-                const b1 = p1.slice(0, 1); // 第二段開頭第 1 碼
-                const l1 = p1.slice(-1);
-
-                // 兩段分開輸入（例如 "cer ioo" 或 "c i"）
-                if (tokens.length === 2) {
-                    const [t0, t1] = tokens;
-                    const matchAllFront3 = t0.length >= 2 && t1.length >= 2 &&
-                        p0.startsWith(t0.slice(0, 3)) && p1.startsWith(t1.slice(0, 3));
-                    const matchOld3 = t0.length >= 2 && t1.length >= 2 &&
-                        p0.startsWith(t0.slice(0, 3)) && p1.endsWith(t1.slice(-3));
-                    const match1 = t0.length === 1 && t1.length === 1 &&
-                        t0 === f1 && (t1 === b1 || t1 === l1);
-                    if (matchAllFront3 || matchOld3 || match1) return true;
-                }
-
-                // 緊湊輸入（例如 "cerioo" 或 "ci"）
-                if (alphaCompact.length === 6 && (alphaCompact === `${f3}${b3}` || alphaCompact === `${f3}${l3}`)) return true;
-                if (alphaCompact.length === 2 && (alphaCompact === `${f1}${b1}` || alphaCompact === `${f1}${l1}`)) return true;
-            }
-
-            // 規則 4：一般子字串或前綴比對
-            if (nameLower.includes(q) || alphaCompact && nameLower.replace(/-/g, '').includes(alphaCompact)) {
+            if (nameLower.includes(q) || (compactQuery.length >= 2 && compactName.includes(compactQuery))) {
                 return true;
+            }
+
+            const tokens = q.split(/[\s\-_]+/).filter(Boolean);
+
+            if (tokens.length >= 2) {
+                if (tokens.length === partsLower.length) {
+                    const allFrontMatch = tokens.every((tok, idx) => {
+                        const part = partsLower[idx] || '';
+                        return part.startsWith(tok);
+                    });
+                    if (allFrontMatch) return true;
+                }
+
+                let partIdx = 0;
+                const sequentialMatch = tokens.every(tok => {
+                    while (partIdx < partsLower.length) {
+                        if (partsLower[partIdx].startsWith(tok) || partsLower[partIdx].includes(tok)) {
+                            partIdx++;
+                            return true;
+                        }
+                        partIdx++;
+                    }
+                    return false;
+                });
+                if (sequentialMatch) return true;
+            }
+
+            if (/^[a-z]+$/.test(compactQuery) && partsLower.length >= 2) {
+                const front3Joined = partsLower.map(p => p.slice(0, 3)).join('');
+                if (compactQuery === front3Joined) return true;
+
+                const initials = partsLower.map(p => p[0] || '').join('');
+                if (compactQuery === initials) return true;
             }
 
             return false;
         }
+
         // =========================================================================
         // 3. 狀態與 UI 控制
         // =========================================================================
@@ -527,15 +835,8 @@
             rabbit: false,
             gold: false,
             blue: false,
-            selectedMapName: null,
-            layers: {
-                rabbit: true,
-                camps: true,
-                nodes: true
-            }
+            selectedMapName: null
         };
-
-        let canvasHitTargets = [];
 
         function getFilteredMaps() {
             return ALL_MAPS.filter(item => {
@@ -580,12 +881,12 @@
                                 <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${m.tier}</span>
                                 <span class="text-xs font-bold truncate ${active ? 'text-amber-700' : 'text-slate-900'}">${m.name}</span>
                             </div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">${m.isHideout ? '三段地堡圖' : '一般道路'}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${m.isHideout ? '三段式地圖' : '一般道路'} · 地下城 ${m.dungeonCount}</div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0 text-[10px] font-bold">
-                            ${m.rabbitCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600">兔×${m.rabbitCount}</span>` : ''}
-                            ${m.goldCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">金×${m.goldCount}</span>` : ''}
-                            ${m.blueCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">藍×${m.blueCount}</span>` : ''}
+                            ${m.goldCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">金箱×${m.goldCount}</span>` : ''}
+                            ${m.rareChest > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">稀有×${m.rareChest}</span>` : ''}
+                            ${m.normalChest > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">普通×${m.normalChest}</span>` : ''}
                         </div>
                     </button>
                 `;
@@ -622,6 +923,7 @@
         function toggleFlagFilter(flag) {
             state[flag] = !state[flag];
             const btn = document.getElementById(`filter-${flag}`);
+            if (!btn) return;
             if (state[flag]) {
                 btn.className = 'flag-chip px-2.5 py-1 rounded-lg font-bold bg-amber-100 text-amber-900 border border-amber-400 transition';
             } else {
@@ -630,329 +932,213 @@
             renderResultsList();
         }
 
-        // 在下方展開選定地圖的詳細資訊與地圖畫布
         function openMap(mapName) {
             const mapItem = ALL_MAPS.find(m => m.name === mapName);
             if (!mapItem) return;
 
             state.selectedMapName = mapItem.name;
-            document.getElementById('empty-map-prompt').classList.add('hidden');
+            const emptyPrompt = document.getElementById('empty-map-prompt');
+            if (emptyPrompt) emptyPrompt.classList.add('hidden');
 
             const section = document.getElementById('map-detail-section');
-            section.classList.remove('hidden');
-            section.classList.remove('animate-card-pop');
-            void section.offsetWidth;
-            section.classList.add('animate-card-pop');
+            if (section) {
+                section.classList.remove('hidden');
+                section.classList.remove('animate-card-pop');
+                void section.offsetWidth;
+                section.classList.add('animate-card-pop');
+            }
 
-            document.getElementById('detail-tier-badge').textContent = mapItem.tier;
-            document.getElementById('detail-map-name').textContent = mapItem.name;
-            document.getElementById('detail-type-badge').textContent = mapItem.isHideout ? '地堡圖（3段式）' : '一般道路（2段式）';
-            document.getElementById('detail-map-sub').textContent = `採集階級 ${mapItem.resourceTierRange} · 固定地形與資源`;
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
 
-            // 兔仔洞卡片
+            setText('detail-tier-badge', mapItem.tier);
+            setText('detail-map-name', mapItem.name);
+            setText('detail-type-badge', mapItem.isHideout ? '三段式結構' : '一般道路（2段式）');
+            setText('detail-map-sub', mapItem.rawSummary || '已收錄地圖數據');
+
+            const goldParts = [];
+            if (mapItem.bigGoldChest > 0) goldParts.push(`大金×${mapItem.bigGoldChest}`);
+            if (mapItem.smallGoldChest > 0) goldParts.push(`小金×${mapItem.smallGoldChest}`);
+            setText('val-gold', goldParts.length > 0 ? goldParts.join(' / ') : '無');
+
+            setText('val-blue', mapItem.rareChest > 0 ? `${mapItem.rareChest} 個稀有寶箱` : '無');
+            setText('val-green', mapItem.normalChest > 0 ? `${mapItem.normalChest} 個普通寶箱` : '無');
+            setText('val-res-tier', mapItem.dungeonCount > 0 ? `${mapItem.dungeonCount} 個地下城` : '無地下城');
+
             const rabbitCard = document.getElementById('card-rabbit');
-            const rabbitVal = document.getElementById('val-rabbit');
-            if (mapItem.rabbitCount > 0) {
-                rabbitCard.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200/90 text-rose-900';
-                rabbitVal.textContent = `有（${mapItem.rabbitCount} 處固定點）`;
-            } else {
-                rabbitCard.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-500';
-                rabbitVal.textContent = '無兔仔洞';
+            if (rabbitCard) {
+                rabbitCard.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700';
             }
+            setText('val-rabbit', mapItem.dungeonCount > 0 ? `${mapItem.dungeonCount} 座` : '無');
 
-            // 地堡狀態卡片
             const hoCard = document.getElementById('card-hideout');
-            const hoVal = document.getElementById('val-hideout');
-            if (mapItem.isHideout) {
-                hoCard.className = 'p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900';
-                hoVal.textContent = '可建地堡（3段圖）';
-            } else {
-                hoCard.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700';
-                hoVal.textContent = '一般阿瓦隆圖';
+            if (hoCard) {
+                hoCard.className = mapItem.isHideout
+                    ? 'p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900'
+                    : 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700';
             }
+            setText('val-hideout', mapItem.isHideout ? '三段式地圖' : '一般道路');
 
-            document.getElementById('val-gold').textContent = mapItem.goldCount > 0 ? `${mapItem.goldCount} 台` : '無';
-            document.getElementById('val-blue').textContent = mapItem.blueCount > 0 ? `${mapItem.blueCount} 台` : '無';
-            document.getElementById('val-green').textContent = mapItem.greenCount > 0 ? `${mapItem.greenCount} 台` : '無';
-            document.getElementById('val-res-tier').textContent = mapItem.resourceTierRange;
-
-            // 各類採集點列表
-            const densityMap = [
-                { text: '無', cls: 'text-slate-400 bg-slate-100', bars: 0 },
-                { text: '少量', cls: 'text-slate-600 bg-slate-100', bars: 1 },
-                { text: '中等', cls: 'text-sky-700 bg-sky-100', bars: 2 },
-                { text: '豐富', cls: 'text-emerald-700 bg-emerald-100', bars: 3 }
-            ];
-
-            document.getElementById('detail-resources-list').innerHTML = mapItem.resources.map(r => {
-                const d = densityMap[r.density];
-                return `
-                    <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid ${r.icon} text-slate-600 w-4 text-center"></i>
-                            <span class="font-bold text-slate-800">${r.label}</span>
-                            <div class="flex items-center gap-0.5 ml-1">
-                                ${[1, 2, 3].map(n => `<span class="w-3.5 h-1.5 rounded-full ${n <= d.bars ? 'bg-amber-500' : 'bg-slate-200'}"></span>`).join('')}
+            const resListEl = document.getElementById('detail-resources-list');
+            if (resListEl) {
+                const activeRes = mapItem.resources.filter(r => r.count > 0);
+                if (activeRes.length === 0) {
+                    resListEl.innerHTML = `<div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-400">此地圖清單無標註採集點</div>`;
+                } else {
+                    resListEl.innerHTML = activeRes.map(r => `
+                        <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid ${r.icon} text-slate-600 w-4 text-center"></i>
+                                <span class="font-bold text-slate-800">${r.label}</span>
                             </div>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${r.count} 個</span>
                         </div>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded ${d.cls}">${d.text}</span>
-                    </div>
-                `;
-            }).join('');
+                    `).join('');
+                }
+            }
 
             renderResultsList();
-            drawMapCanvas(mapItem);
-            section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            renderPendingMapCanvas(mapItem);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }
 
         function hideMapDetail() {
             state.selectedMapName = null;
-            document.getElementById('map-detail-section').classList.add('hidden');
-            document.getElementById('empty-map-prompt').classList.remove('hidden');
+            const section = document.getElementById('map-detail-section');
+            const emptyPrompt = document.getElementById('empty-map-prompt');
+            if (section) section.classList.add('hidden');
+            if (emptyPrompt) emptyPrompt.classList.remove('hidden');
             renderResultsList();
         }
 
-        function toggleCanvasLayer(key, checked) {
-            state.layers[key] = checked;
+        function toggleCanvasLayer() {
             if (state.selectedMapName) {
                 const item = ALL_MAPS.find(m => m.name === state.selectedMapName);
-                if (item) drawMapCanvas(item);
+                if (item) renderPendingMapCanvas(item);
             }
         }
 
         // =========================================================================
-        // 4. 地圖視覺畫布繪製（地形、道路、兔仔洞、金/藍/綠台、採集點）
+        // 4. 地圖視覺區（依開頭字母呈現地形生態示意 + 標註點位圖待更新）
         // =========================================================================
-        function drawMapCanvas(mapItem) {
+        function getBiomeByPrefixLetter(firstLetter) {
+            const ch = (firstLetter || 'C').toUpperCase();
+            const biomeMap = {
+                C: { name: '荒原／紅土生態系', bgTop: '#2b1d16', bgBottom: '#17100c', patch: '#4a2e1b', accent: '#f59e0b' },
+                F: { name: '高地／岩地生態系', bgTop: '#24222c', bgBottom: '#131218', patch: '#3b3747', accent: '#a78bfa' },
+                H: { name: '草原／丘陵生態系', bgTop: '#1f291d', bgBottom: '#10160f', patch: '#32442d', accent: '#4ade80' },
+                O: { name: '沙地／綠洲生態系', bgTop: '#2a2314', bgBottom: '#15120a', patch: '#473a1e', accent: '#fbbf24' },
+                P: { name: '林地／灌木生態系', bgTop: '#172722', bgBottom: '#0c1512', patch: '#254239', accent: '#34d399' },
+                Q: { name: '深域／遺跡生態系', bgTop: '#1b2234', bgBottom: '#0d111c', patch: '#2b3754', accent: '#60a5fa' },
+                S: { name: '河谷／濕地生態系', bgTop: '#16252c', bgBottom: '#0b1317', patch: '#233d49', accent: '#38bdf8' },
+                T: { name: '台地／峽谷生態系', bgTop: '#291c1c', bgBottom: '#150e0e', patch: '#452c2c', accent: '#fb7185' },
+                X: { name: '邊境／裂谷生態系', bgTop: '#231b2e', bgBottom: '#120e18', patch: '#392b4b', accent: '#c084fc' }
+            };
+            return biomeMap[ch] || {
+                name: '阿瓦隆地形生態系',
+                bgTop: '#1e293b',
+                bgBottom: '#0f172a',
+                patch: '#334155',
+                accent: '#fbbf24'
+            };
+        }
+
+        function renderPendingMapCanvas(mapItem) {
             const canvas = document.getElementById('avalon-map-canvas');
             const box = document.getElementById('map-canvas-box');
+            const tip = document.getElementById('map-hover-tip');
+            if (tip) tip.classList.add('hidden');
             if (!canvas || !box) return;
 
             const rect = box.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) return;
-
+            const width = Math.max(rect.width || 400, 280);
+            const height = Math.max(rect.height || 260, 220);
             const dpr = window.devicePixelRatio || 1;
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
 
             const ctx = canvas.getContext('2d');
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            const w = rect.width;
-            const h = rect.height;
-            const rng = createRng(mapItem.seed);
-            canvasHitTargets = [];
+            const firstLetter = (mapItem.parts && mapItem.parts[0] && mapItem.parts[0][0]) || mapItem.name[0] || 'C';
+            const biome = getBiomeByPrefixLetter(firstLetter);
 
-            // 背景
-            ctx.fillStyle = '#0c1524';
-            ctx.fillRect(0, 0, w, h);
-
-            const cx = w / 2;
-            const cy = h / 2;
-            const scale = Math.min(w, h) / 520;
+            const grad = ctx.createLinearGradient(0, 0, 0, height);
+            grad.addColorStop(0, biome.bgTop);
+            grad.addColorStop(1, biome.bgBottom);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
 
             ctx.save();
-            ctx.translate(cx, cy);
-            ctx.scale(scale, scale);
-
-            // 島嶼輪廓
-            const poly = [];
-            for (let i = 0; i < 18; i++) {
-                const ang = (i / 18) * Math.PI * 2;
-                const rad = 195 + (rng() - 0.5) * 45;
-                poly.push({ x: Math.cos(ang) * rad, y: Math.sin(ang) * rad * 0.82 });
-            }
-
+            ctx.fillStyle = biome.patch;
+            ctx.globalAlpha = 0.45;
             ctx.beginPath();
-            poly.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y + 10) : ctx.lineTo(pt.x, pt.y + 10)));
-            ctx.closePath();
-            ctx.fillStyle = '#060a12';
+            ctx.ellipse(width * 0.28, height * 0.32, width * 0.22, height * 0.14, -0.25, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.beginPath();
-            poly.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-            ctx.closePath();
-            ctx.fillStyle = '#18283a';
+            ctx.ellipse(width * 0.72, height * 0.68, width * 0.25, height * 0.15, 0.2, 0, Math.PI * 2);
             ctx.fill();
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = '#334e68';
-            ctx.stroke();
-
-            // 四方傳送門道路
-            const dirs = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
-            dirs.forEach(ang => {
-                const ex = Math.cos(ang) * 165;
-                const ey = Math.sin(ang) * 135;
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.lineTo(ex, ey);
-                ctx.strokeStyle = '#475569';
-                ctx.lineWidth = 8;
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(ex, ey, 9, 0, Math.PI * 2);
-                ctx.fillStyle = '#0f172a';
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#38bdf8';
-                ctx.stroke();
-            });
-
-            // 中央圓環
-            ctx.beginPath();
-            ctx.arc(0, 0, 28, 0, Math.PI * 2);
-            ctx.fillStyle = '#1e293b';
-            ctx.fill();
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = '#fbbf24';
-            ctx.stroke();
-
-            if (mapItem.isHideout) {
-                ctx.fillStyle = '#fef08a';
-                ctx.font = 'bold 10px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('HO', 0, 0);
-            }
-
-            const addHit = (lx, ly, r, label) => {
-                canvasHitTargets.push({
-                    x: cx + lx * scale,
-                    y: cy + ly * scale,
-                    r: (r + 5) * scale,
-                    label
-                });
-            };
-
-            // 採集點
-            if (state.layers.nodes) {
-                mapItem.resources.forEach((res, rIdx) => {
-                    if (res.density <= 0) return;
-                    const count = res.density + 1;
-                    for (let i = 0; i < count; i++) {
-                        const a = rIdx * 1.2 + i * 2.1 + rng() * 0.4;
-                        const dist = 56 + rng() * 95;
-                        const nx = Math.cos(a) * dist;
-                        const ny = Math.sin(a) * dist * 0.8;
-
-                        ctx.save();
-                        ctx.translate(nx, ny);
-                        ctx.rotate(Math.PI / 4);
-                        ctx.fillStyle = res.color;
-                        ctx.fillRect(-5, -5, 10, 10);
-                        ctx.restore();
-
-                        addHit(nx, ny, 7, `${res.label}（${mapItem.resourceTierRange}）`);
-                    }
-                });
-            }
-
-            // 金台 / 藍台 / 綠台
-            if (state.layers.camps) {
-                const drawCampGroup = (count, fill, text, title) => {
-                    for (let i = 0; i < count; i++) {
-                        const a = rng() * Math.PI * 2;
-                        const dist = 48 + rng() * 98;
-                        const bx = Math.cos(a) * dist;
-                        const by = Math.sin(a) * dist * 0.8;
-
-                        ctx.fillStyle = fill;
-                        ctx.beginPath();
-                        ctx.roundRect(bx - 8, by - 7, 16, 14, 3);
-                        ctx.fill();
-
-                        ctx.fillStyle = '#0f172a';
-                        ctx.font = 'bold 8.5px "Noto Sans TC", sans-serif';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(text, bx, by);
-
-                        addHit(bx, by, 10, title);
-                    }
-                };
-
-                drawCampGroup(mapItem.goldCount, '#fbbf24', '金', '金台（大型寶箱）');
-                drawCampGroup(mapItem.blueCount, '#38bdf8', '藍', '藍台（中型寶箱）');
-                drawCampGroup(mapItem.greenCount, '#4ade80', '綠', '綠台（小型寶箱）');
-            }
-
-            // 兔仔洞
-            if (state.layers.rabbit && mapItem.rabbitCount > 0) {
-                for (let i = 0; i < mapItem.rabbitCount; i++) {
-                    const a = 0.5 + i * 2.2 + rng() * 0.5;
-                    const dist = 55 + rng() * 95;
-                    const rx = Math.cos(a) * dist;
-                    const ry = Math.sin(a) * dist * 0.8;
-
-                    ctx.beginPath();
-                    ctx.arc(rx, ry, 8.5, 0, Math.PI * 2);
-                    ctx.fillStyle = '#f43f5e';
-                    ctx.fill();
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeStyle = '#ffe4e6';
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = 'bold 8.5px "Noto Sans TC", sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText('兔', rx, ry);
-
-                    addHit(rx, ry, 10, '兔仔洞');
-                }
-            }
-
             ctx.restore();
+
+            ctx.strokeStyle = biome.accent;
+            ctx.globalAlpha = 0.35;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(10, 10, width - 20, height - 20);
+            ctx.globalAlpha = 1;
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            ctx.fillStyle = biome.accent;
+            ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+            ctx.fillText(`${mapItem.name}（${mapItem.tier}）· ${biome.name}`, width / 2, height / 2 - 22);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+            ctx.fillText('精確點位與傳送門配置圖：待更新', width / 2, height / 2 + 3);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '12px "Noto Sans TC", sans-serif';
+            ctx.fillText(`開頭「${firstLetter.toUpperCase()}」地形風格示意 · 寶箱與採集點請見右側數據`, width / 2, height / 2 + 27);
         }
 
         function initCanvasTooltip() {
-            const canvas = document.getElementById('avalon-map-canvas');
             const tip = document.getElementById('map-hover-tip');
-
-            canvas.addEventListener('mousemove', e => {
-                const rect = canvas.getBoundingClientRect();
-                const mx = e.clientX - rect.left;
-                const my = e.clientY - rect.top;
-                const found = canvasHitTargets.find(t => Math.hypot(mx - t.x, my - t.y) <= t.r);
-
-                if (found) {
-                    tip.textContent = found.label;
-                    tip.style.left = `${Math.min(mx + 10, rect.width - 150)}px`;
-                    tip.style.top = `${Math.max(my - 32, 8)}px`;
-                    tip.classList.remove('hidden');
-                } else {
-                    tip.classList.add('hidden');
-                }
-            });
-
-            canvas.addEventListener('mouseleave', () => {
-                tip.classList.add('hidden');
-            });
+            if (tip) tip.classList.add('hidden');
         }
 
         // 初始化
         window.onload = function () {
             initMapDatabase();
-            document.getElementById('map-count-badge').textContent = `收錄 ${ALL_MAPS.length} 張地圖`;
+            const badge = document.getElementById('map-count-badge');
+            if (badge) badge.textContent = `收錄 ${ALL_MAPS.length} 張地圖`;
 
             const input = document.getElementById('map-search-input');
-            input.addEventListener('input', () => {
-                state.query = input.value;
-                document.getElementById('clear-btn').classList.toggle('hidden', input.value.trim() === '');
-                renderResultsList();
-            });
-            input.addEventListener('keydown', e => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    selectFirstMatch();
-                }
-            });
+            if (input) {
+                input.addEventListener('input', () => {
+                    state.query = input.value;
+                    const clearBtn = document.getElementById('clear-btn');
+                    if (clearBtn) clearBtn.classList.toggle('hidden', input.value.trim() === '');
+                    renderResultsList();
+                });
+                input.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        selectFirstMatch();
+                    }
+                });
+            }
 
             window.addEventListener('resize', () => {
                 if (state.selectedMapName) {
                     const item = ALL_MAPS.find(m => m.name === state.selectedMapName);
-                    if (item) drawMapCanvas(item);
+                    if (item) renderPendingMapCanvas(item);
                 }
             });
 
