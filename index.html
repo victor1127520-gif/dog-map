@@ -478,26 +478,29 @@
                 if (alphaCompact.length === 3 && alphaCompact === `${f1}${m1}${l1}`) return true;
             }
 
-            // 規則 3：兩段式一般地圖（前三 + 後三，以及前一 + 後一）
+            // 規則 3：兩段式地圖（支援「前半前三 + 後半前三」如 "cer ioo" / "cerioo"，以及原本「前三 + 後三」與「前一 + 後一」）
             if (partsLower.length === 2) {
                 const [p0, p1] = partsLower;
                 const f3 = p0.slice(0, 3);
-                const l3 = p1.slice(-3);
+                const b3 = p1.slice(0, 3); // 後半段前 3 碼（例如 iooinum -> ioo）
+                const l3 = p1.slice(-3); // 後半段後 3 碼（例如 iooinum -> num）
                 const f1 = p0.slice(0, 1);
                 const l1 = p1.slice(-1);
 
-                // 兩段分開輸入（例如 "sec lum" 或 "s m"）
+                // 兩段分開輸入
                 if (tokens.length === 2) {
                     const [t0, t1] = tokens;
-                    const match3 = t0.length >= 2 && t1.length >= 2 &&
+                    const matchFrontFront3 = t0.length >= 2 && t1.length >= 1 &&
+                        p0.startsWith(t0.slice(0, 3)) && p1.startsWith(t1.slice(0, 3));
+                    const matchFrontLast3 = t0.length >= 2 && t1.length >= 2 &&
                         p0.startsWith(t0.slice(0, 3)) && p1.endsWith(t1.slice(-3));
                     const match1 = t0.length === 1 && t1.length === 1 &&
                         t0 === f1 && t1 === l1;
-                    if (match3 || match1) return true;
+                    if (matchFrontFront3 || matchFrontLast3 || match1) return true;
                 }
 
-                // 緊湊輸入前三後三（例如 "seclum"）或前一後一（例如 "sm"）
-                if (alphaCompact.length === 6 && alphaCompact === `${f3}${l3}`) return true;
+                // 緊湊輸入（例如 "cerioo"、"cernum"、"ci"）
+                if (alphaCompact.length === 6 && (alphaCompact === `${f3}${b3}` || alphaCompact === `${f3}${l3}`)) return true;
                 if (alphaCompact.length === 2 && alphaCompact === `${f1}${l1}`) return true;
             }
 
@@ -508,7 +511,6 @@
 
             return false;
         }
-
         // =========================================================================
         // 3. 狀態與 UI 控制
         // =========================================================================
