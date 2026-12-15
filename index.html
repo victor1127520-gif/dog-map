@@ -672,6 +672,20 @@
 
         let ALL_MAPS = [];
 
+        function applyBrandTitleToPage() {
+            if (typeof document === 'undefined') return;
+            if (document.title && document.title.includes('狗狗查圖')) {
+                document.title = document.title.replace(/狗狗查圖/g, '狗葛查圖');
+            }
+            const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                if (node.nodeValue && node.nodeValue.includes('狗狗查圖')) {
+                    node.nodeValue = node.nodeValue.replace(/狗狗查圖/g, '狗葛查圖');
+                }
+            }
+        }
+
         function normalizeMapName(rawName) {
             const parts = rawName
                 .trim()
@@ -826,7 +840,7 @@
         }
 
         // =========================================================================
-        // 3. 狀態與 UI 控制
+        // 3. 狀態與 UI 控制（真實清單數據獨立呈現）
         // =========================================================================
         let state = {
             query: '',
@@ -855,12 +869,15 @@
             const countLabel = document.getElementById('result-count-label');
             const qTrim = state.query.trim();
 
-            if (/^[a-zA-Z]$/.test(qTrim)) {
-                countLabel.textContent = `「${qTrim.toUpperCase()}」開頭共 ${matches.length} 張地圖`;
-            } else {
-                countLabel.textContent = `符合 ${matches.length} 張地圖`;
+            if (countLabel) {
+                if (/^[a-zA-Z]$/.test(qTrim)) {
+                    countLabel.textContent = `「${qTrim.toUpperCase()}」開頭共 ${matches.length} 張地圖`;
+                } else {
+                    countLabel.textContent = `符合 ${matches.length} 張地圖`;
+                }
             }
 
+            if (!grid) return;
             const shown = matches.slice(0, 45);
             if (shown.length === 0) {
                 grid.innerHTML = `<div class="col-span-full py-5 text-center text-xs text-slate-400">找不到符合的地圖，請試試其他關鍵字或清除篩選。</div>`;
@@ -956,7 +973,7 @@
             setText('detail-tier-badge', mapItem.tier);
             setText('detail-map-name', mapItem.name);
             setText('detail-type-badge', mapItem.isHideout ? '三段式結構' : '一般道路（2段式）');
-            setText('detail-map-sub', mapItem.rawSummary || '已收錄地圖數據');
+            setText('detail-map-sub', `【真實清單數據】${mapItem.rawSummary || '已收錄地圖數據'}`);
 
             const goldParts = [];
             if (mapItem.bigGoldChest > 0) goldParts.push(`大金×${mapItem.bigGoldChest}`);
@@ -1000,7 +1017,7 @@
             }
 
             renderResultsList();
-            renderPendingMapCanvas(mapItem);
+            renderMockMapCanvas(mapItem);
             if (section) {
                 section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
@@ -1018,129 +1035,19 @@
         function toggleCanvasLayer() {
             if (state.selectedMapName) {
                 const item = ALL_MAPS.find(m => m.name === state.selectedMapName);
-                if (item) renderPendingMapCanvas(item);
+                if (item) renderMockMapCanvas(item);
             }
         }
 
         // =========================================================================
-        // 4. 地圖視覺區（依開頭字母呈現地形生態示意 + 標註點位圖待更新）
+        // 4. 模擬地形示意圖區（與真實清單數據區分開，僅作開頭字母風格示意）
         // =========================================================================
         function getBiomeByPrefixLetter(firstLetter) {
             const ch = (firstLetter || 'C').toUpperCase();
             const biomeMap = {
                 C: { name: '荒原／紅土生態系', bgTop: '#2b1d16', bgBottom: '#17100c', patch: '#4a2e1b', accent: '#f59e0b' },
                 F: { name: '高地／岩地生態系', bgTop: '#24222c', bgBottom: '#131218', patch: '#3b3747', accent: '#a78bfa' },
-                H: { name: '草原／丘陵生態系', bgTop: '#1f291d', bgBottom: '#10160f', patch: '#32442d', accent: '#4ade80' },
-                O: { name: '沙地／綠洲生態系', bgTop: '#2a2314', bgBottom: '#15120a', patch: '#473a1e', accent: '#fbbf24' },
-                P: { name: '林地／灌木生態系', bgTop: '#172722', bgBottom: '#0c1512', patch: '#254239', accent: '#34d399' },
-                Q: { name: '深域／遺跡生態系', bgTop: '#1b2234', bgBottom: '#0d111c', patch: '#2b3754', accent: '#60a5fa' },
-                S: { name: '河谷／濕地生態系', bgTop: '#16252c', bgBottom: '#0b1317', patch: '#233d49', accent: '#38bdf8' },
-                T: { name: '台地／峽谷生態系', bgTop: '#291c1c', bgBottom: '#150e0e', patch: '#452c2c', accent: '#fb7185' },
-                X: { name: '邊境／裂谷生態系', bgTop: '#231b2e', bgBottom: '#120e18', patch: '#392b4b', accent: '#c084fc' }
-            };
-            return biomeMap[ch] || {
-                name: '阿瓦隆地形生態系',
-                bgTop: '#1e293b',
-                bgBottom: '#0f172a',
-                patch: '#334155',
-                accent: '#fbbf24'
-            };
-        }
-
-        function renderPendingMapCanvas(mapItem) {
-            const canvas = document.getElementById('avalon-map-canvas');
-            const box = document.getElementById('map-canvas-box');
-            const tip = document.getElementById('map-hover-tip');
-            if (tip) tip.classList.add('hidden');
-            if (!canvas || !box) return;
-
-            const rect = box.getBoundingClientRect();
-            const width = Math.max(rect.width || 400, 280);
-            const height = Math.max(rect.height || 260, 220);
-            const dpr = window.devicePixelRatio || 1;
-
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
-
-            const ctx = canvas.getContext('2d');
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-            const firstLetter = (mapItem.parts && mapItem.parts[0] && mapItem.parts[0][0]) || mapItem.name[0] || 'C';
-            const biome = getBiomeByPrefixLetter(firstLetter);
-
-            const grad = ctx.createLinearGradient(0, 0, 0, height);
-            grad.addColorStop(0, biome.bgTop);
-            grad.addColorStop(1, biome.bgBottom);
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, width, height);
-
-            ctx.save();
-            ctx.fillStyle = biome.patch;
-            ctx.globalAlpha = 0.45;
-            ctx.beginPath();
-            ctx.ellipse(width * 0.28, height * 0.32, width * 0.22, height * 0.14, -0.25, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.ellipse(width * 0.72, height * 0.68, width * 0.25, height * 0.15, 0.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            ctx.strokeStyle = biome.accent;
-            ctx.globalAlpha = 0.35;
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(10, 10, width - 20, height - 20);
-            ctx.globalAlpha = 1;
-
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            ctx.fillStyle = biome.accent;
-            ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
-            ctx.fillText(`${mapItem.name}（${mapItem.tier}）· ${biome.name}`, width / 2, height / 2 - 22);
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
-            ctx.fillText('精確點位與傳送門配置圖：待更新', width / 2, height / 2 + 3);
-
-            ctx.fillStyle = '#cbd5e1';
-            ctx.font = '12px "Noto Sans TC", sans-serif';
-            ctx.fillText(`開頭「${firstLetter.toUpperCase()}」地形風格示意 · 寶箱與採集點請見右側數據`, width / 2, height / 2 + 27);
-        }
-
-        function initCanvasTooltip() {
-            const tip = document.getElementById('map-hover-tip');
-            if (tip) tip.classList.add('hidden');
-        }
-
-        // 初始化
-        window.onload = function () {
-            initMapDatabase();
-            const badge = document.getElementById('map-count-badge');
-            if (badge) badge.textContent = `收錄 ${ALL_MAPS.length} 張地圖`;
-
-            const input = document.getElementById('map-search-input');
-            if (input) {
-                input.addEventListener('input', () => {
-                    state.query = input.value;
-                    const clearBtn = document.getElementById('clear-btn');
-                    if (clearBtn) clearBtn.classList.toggle('hidden', input.value.trim() === '');
-                    renderResultsList();
-                });
-                input.addEventListener('keydown', e => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        selectFirstMatch();
-                    }
-                });
-            }
-
-            window.addEventListener('resize', () => {
-                if (state.selectedMapName) {
-                    const item = ALL_MAPS.find(m => m.name === state.selectedMapName);
-                    if (item) renderPendingMapCanvas(item);
-                }
-            });
+                H: { name: '草原／丘陵生態系', bgTop: '#1f291d', bgBottom: '#10160f', patch: '#32
 
             initCanvasTooltip();
             renderResultsList();
