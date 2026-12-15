@@ -321,13 +321,27 @@
         function initMapDatabase() {
             const seenNames = new Set();
 
-            // 明確納入使用者提到的範例地圖並擴充兩段式與三段式地堡圖
+            // 明確納入範例地圖、地堡圖，以及容易漏收的阿瓦隆通道-皇家大陸（皇城連接圖）
             const explicitMaps = [
                 { name: 'Secent-Atatlum', tier: 'T8', isHideout: false, gold: 2, blue: 3, green: 2, rabbit: 2 },
                 { name: 'Setitos-Obaelos', tier: 'T7', isHideout: false, gold: 1, blue: 2, green: 3, rabbit: 2 },
                 { name: 'Quaent-Al-Vynsum', tier: 'T8', isHideout: true, gold: 2, blue: 3, green: 2, rabbit: 1 },
                 { name: 'Settun-Al-Nusis', tier: 'T8', isHideout: true, gold: 2, blue: 2, green: 2, rabbit: 2 },
-                { name: 'Secent-Al-Viesis', tier: 'T8', isHideout: true, gold: 2, blue: 3, green: 1, rabbit: 1 }
+                { name: 'Secent-Al-Viesis', tier: 'T8', isHideout: true, gold: 2, blue: 3, green: 1, rabbit: 1 },
+
+                // 阿瓦隆通道 - 皇家大陸 / 特殊連接圖（依實際查詢與命名補齊）
+                { name: 'Ceres-Iooinum', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Ceros-Aeaylum', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Ceritos-Avulsum', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Coues-Exakrom', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Cetitos-Aiayrom', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Curites-Exakrom', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Cieitos-Ayosrom', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Cieitos-Otatrom', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Sectun-Tersas', tier: 'T6', isHideout: false, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Sectun-Et-Tersas', tier: 'T6', isHideout: true, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Secent-Al-Tersum', tier: 'T6', isHideout: true, gold: 0, blue: 1, green: 0, rabbit: 0 },
+                { name: 'Secent-In-Tersum', tier: 'T6', isHideout: true, gold: 0, blue: 1, green: 0, rabbit: 0 }
             ];
 
             function registerMap(raw) {
@@ -407,7 +421,7 @@
 
             ALL_MAPS.sort((a, b) => a.name.localeCompare(b.name));
         }
-
+ 
         // =========================================================================
         // 2. 智慧搜尋引擎（完全不分大小寫）
         //    - 單一英文字母（如 's' 或 'S'）：只顯示以該字母開頭的地圖
