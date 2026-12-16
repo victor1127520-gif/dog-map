@@ -1039,105 +1039,30 @@
             }
         }
 
-        // =========================================================================
-        // 4. 模擬地形示意圖區（與真實清單數據區分開，僅作開頭字母風格示意）
-        // =========================================================================
-        // =========================================================================
-        // 4. 模擬地形示意圖區（與真實清單數據區分開，僅作開頭字母風格示意）
-        // =========================================================================
-        function getBiomeByPrefixLetter(firstLetter) {
-            const ch = (firstLetter || 'C').toUpperCase();
-            const biomeMap = {
-                C: { name: '荒原／紅土生態系', bgTop: '#2b1d16', bgBottom: '#17100c', patch: '#4a2e1b', accent: '#f59e0b' },
-                F: { name: '高地／岩地生態系', bgTop: '#24222c', bgBottom: '#131218', patch: '#3b3747', accent: '#a78bfa' },
-                H: { name: '草原／丘陵生態系', bgTop: '#1f291d', bgBottom: '#10160f', patch: '#32442d', accent: '#4ade80' },
-                O: { name: '沙地／綠洲生態系', bgTop: '#2a2314', bgBottom: '#15120a', patch: '#473a1e', accent: '#fbbf24' },
-                P: { name: '林地／灌木生態系', bgTop: '#172722', bgBottom: '#0c1512', patch: '#254239', accent: '#34d399' },
-                Q: { name: '深域／遺跡生態系', bgTop: '#1b2234', bgBottom: '#0d111c', patch: '#2b3754', accent: '#60a5fa' },
-                S: { name: '河谷／濕地生態系', bgTop: '#16252c', bgBottom: '#0b1317', patch: '#233d49', accent: '#38bdf8' },
-                T: { name: '台地／峽谷生態系', bgTop: '#291c1c', bgBottom: '#150e0e', patch: '#452c2c', accent: '#fb7185' },
-                X: { name: '邊境／裂谷生態系', bgTop: '#231b2e', bgBottom: '#120e18', patch: '#392b4b', accent: '#c084fc' }
-            };
-            return biomeMap[ch] || {
-                name: '阿瓦隆地形生態系',
-                bgTop: '#1e293b',
-                bgBottom: '#0f172a',
-                patch: '#334155',
-                accent: '#fbbf24'
-            };
-        }
+        window.onload = function () {
+            if (typeof applyBrandTitleToPage === 'function') applyBrandTitleToPage();
+            if (typeof initMapDatabase === 'function') initMapDatabase();
 
-        // =========================================================================
-        // 4. 雙區分開顯示：假想地形星墜圖 + 待更新
-        // =========================================================================
-        function getBiomeByPrefixLetter(firstLetter) {
-            const ch = (firstLetter || 'C').toUpperCase();
-            const biomeMap = {
-                C: { name: '荒原／紅土生態系', bgTop: '#2b1d16', bgBottom: '#17100c', patch: '#4a2e1b', accent: '#f59e0b' },
-                F: { name: '高地／岩地生態系', bgTop: '#24222c', bgBottom: '#131218', patch: '#3b3747', accent: '#a78bfa' },
-                H: { name: '草原／丘陵生態系', bgTop: '#1f291d', bgBottom: '#10160f', patch: '#32442d', accent: '#4ade80' },
-                O: { name: '沙地／綠洲生態系', bgTop: '#2a2314', bgBottom: '#15120a', patch: '#473a1e', accent: '#fbbf24' },
-                P: { name: '林地／灌木生態系', bgTop: '#172722', bgBottom: '#0c1512', patch: '#254239', accent: '#34d399' },
-                Q: { name: '深域／遺跡生態系', bgTop: '#1b2234', bgBottom: '#0d111c', patch: '#2b3754', accent: '#60a5fa' },
-                S: { name: '河谷／濕地生態系', bgTop: '#16252c', bgBottom: '#0b1317', patch: '#233d49', accent: '#38bdf8' },
-                T: { name: '台地／峽谷生態系', bgTop: '#291c1c', bgBottom: '#150e0e', patch: '#452c2c', accent: '#fb7185' },
-                X: { name: '邊境／裂谷生態系', bgTop: '#231b2e', bgBottom: '#120e18', patch: '#392b4b', accent: '#c084fc' }
-            };
-            return biomeMap[ch] || {
-                name: '阿瓦隆地形生態系',
-                bgTop: '#1e293b',
-                bgBottom: '#0f172a',
-                patch: '#334155',
-                accent: '#fbbf24'
-            };
-        }
+            const badge = document.getElementById('map-count-badge');
+            if (badge && typeof ALL_MAPS !== 'undefined') {
+                badge.textContent = `收錄 ${ALL_MAPS.length} 張地圖`;
+            }
 
-        function renderMockMapCanvas(mapItem) {
-            const canvas = document.getElementById('avalon-map-canvas');
-            const box = document.getElementById('map-canvas-box');
-            const tip = document.getElementById('map-hover-tip');
-            if (tip) tip.classList.add('hidden');
-            if (!canvas || !box) return;
-
-            const rect = box.getBoundingClientRect();
-            const width = Math.max(rect.width || 440, 300);
-            const height = Math.max(rect.height || 260, 220);
-            const dpr = window.devicePixelRatio || 1;
-
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
-
-            const ctx = canvas.getContext('2d');
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-            const grad = ctx.createLinearGradient(0, 0, 0, height);
-            grad.addColorStop(0, '#1e293b');
-            grad.addColorStop(1, '#0f172a');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, width, height);
-
-            ctx.save();
-            ctx.setLineDash([6, 5]);
-            ctx.strokeStyle = '#64748b';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(14, 14, width - 28, height - 28);
-            ctx.restore();
-
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            ctx.fillStyle = '#fbbf24';
-            ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
-            ctx.fillText(`${mapItem.name}（${mapItem.tier}）`, width / 2, height / 2 - 22);
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
-            ctx.fillText('地圖與點位圖：待更新', width / 2, height / 2 + 4);
-
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '12px "Noto Sans TC", sans-serif';
-            ctx.fillText('真實寶箱、地下城與採集點數據請參考清單與右側資訊區', width / 2, height / 2 + 30);
-        }
+            const input = document.getElementById('map-search-input');
+            if (input) {
+                input.addEventListener('input', () => {
+                    state.query = input.value;
+                    const clearBtn = document.getElementById('clear-btn');
+                    if (clearBtn) clearBtn.classList.toggle('hidden', input.value.trim() === '');
+                    renderResultsList();
+                });
+                input.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        selectFirstMatch();
+                    }
+                });
+            }
 
             window.addEventListener('resize', () => {
                 if (state.selectedMapName) {
@@ -1148,6 +1073,7 @@
 
             initCanvasTooltip();
             renderResultsList();
+        };
         
     </script>
 </body>
