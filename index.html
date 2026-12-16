@@ -1101,7 +1101,7 @@
 
             const rect = box.getBoundingClientRect();
             const width = Math.max(rect.width || 440, 300);
-            const height = Math.max(rect.height || 300, 240);
+            const height = Math.max(rect.height || 260, 220);
             const dpr = window.devicePixelRatio || 1;
 
             canvas.width = width * dpr;
@@ -1110,112 +1110,34 @@
             const ctx = canvas.getContext('2d');
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            const firstLetter = (mapItem.parts && mapItem.parts[0] && mapItem.parts[0][0]) || mapItem.name[0] || 'C';
-            const biome = getBiomeByPrefixLetter(firstLetter);
-
-            ctx.fillStyle = '#0b1120';
+            const grad = ctx.createLinearGradient(0, 0, 0, height);
+            grad.addColorStop(0, '#1e293b');
+            grad.addColorStop(1, '#0f172a');
+            ctx.fillStyle = grad;
             ctx.fillRect(0, 0, width, height);
 
-            const pad = 12;
-            const gap = 12;
-            const topH = Math.max(Math.floor((height - pad * 2 - gap) * 0.56), 108);
-            const botY = pad + topH + gap;
-            const botH = Math.max(height - botY - pad, 68);
-            const innerW = width - pad * 2;
-
-            // --- 上區：假想地形星墜圖 ---
             ctx.save();
-            const grad = ctx.createLinearGradient(0, pad, 0, pad + topH);
-            grad.addColorStop(0, biome.bgTop);
-            grad.addColorStop(1, biome.bgBottom);
-            ctx.fillStyle = grad;
-            ctx.fillRect(pad, pad, innerW, topH);
-
-            ctx.fillStyle = biome.patch;
-            ctx.globalAlpha = 0.5;
-            ctx.beginPath();
-            ctx.ellipse(pad + innerW * 0.25, pad + topH * 0.55, innerW * 0.16, topH * 0.22, -0.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.ellipse(pad + innerW * 0.76, pad + topH * 0.48, innerW * 0.18, topH * 0.24, 0.25, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.setLineDash([5, 4]);
-            ctx.strokeStyle = biome.accent;
-            ctx.globalAlpha = 0.5;
-            ctx.lineWidth = 1.25;
-            ctx.strokeRect(pad, pad, innerW, topH);
+            ctx.setLineDash([6, 5]);
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(14, 14, width - 28, height - 28);
             ctx.restore();
 
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-            ctx.fillRect(pad + 10, pad + 10, 106, 22);
-            ctx.fillStyle = biome.accent;
-            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('假想地形星墜圖', pad + 18, pad + 21);
-
             ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+            ctx.fillText(`${mapItem.name}（${mapItem.tier}）`, width / 2, height / 2 - 22);
+
             ctx.fillStyle = '#f8fafc';
             ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
-            ctx.fillText(`${mapItem.name}（${mapItem.tier}）· ${biome.name}`, width / 2, pad + topH * 0.46);
+            ctx.fillText('地圖與點位圖：待更新', width / 2, height / 2 + 4);
 
-            ctx.fillStyle = '#cbd5e1';
+            ctx.fillStyle = '#94a3b8';
             ctx.font = '12px "Noto Sans TC", sans-serif';
-            ctx.fillText(`開頭「${firstLetter.toUpperCase()}」假想地形與星墜風格示意`, width / 2, pad + topH * 0.68);
-
-            // --- 下區：待更新 ---
-            ctx.save();
-            ctx.fillStyle = '#111827';
-            ctx.fillRect(pad, botY, innerW, botH);
-            ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = '#64748b';
-            ctx.lineWidth = 1.25;
-            ctx.strokeRect(pad, botY, innerW, botH);
-            ctx.restore();
-
-            ctx.fillStyle = 'rgba(30, 41, 59, 0.95)';
-            ctx.fillRect(pad + 10, botY + 10, 68, 22);
-            ctx.fillStyle = '#fbbf24';
-            ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('待更新', pad + 22, botY + 21);
-
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#e2e8f0';
-            ctx.font = 'bold 12.5px "Noto Sans TC", sans-serif';
-            ctx.fillText('精確地圖與星墜點位圖：待更新', width / 2, botY + botH * 0.58);
+            ctx.fillText('真實寶箱、地下城與採集點數據請參考清單與右側資訊區', width / 2, height / 2 + 30);
         }
-
-        function initCanvasTooltip() {
-            const tip = document.getElementById('map-hover-tip');
-            if (tip) tip.classList.add('hidden');
-        }
-
-        // 初始化
-        window.onload = function () {
-            applyBrandTitleToPage();
-            initMapDatabase();
-            const badge = document.getElementById('map-count-badge');
-            if (badge) badge.textContent = `收錄 ${ALL_MAPS.length} 張地圖`;
-
-            const input = document.getElementById('map-search-input');
-            if (input) {
-                input.addEventListener('input', () => {
-                    state.query = input.value;
-                    const clearBtn = document.getElementById('clear-btn');
-                    if (clearBtn) clearBtn.classList.toggle('hidden', input.value.trim() === '');
-                    renderResultsList();
-                });
-                input.addEventListener('keydown', e => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        selectFirstMatch();
-                    }
-                });
-            }
 
             window.addEventListener('resize', () => {
                 if (state.selectedMapName) {
