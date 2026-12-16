@@ -1038,7 +1038,10 @@
                 if (item) renderMockMapCanvas(item);
             }
         }
-
+function initCanvasTooltip() {
+            const tip = document.getElementById('map-hover-tip');
+            if (tip) tip.classList.add('hidden');
+        }
         window.onload = function () {
             if (typeof applyBrandTitleToPage === 'function') applyBrandTitleToPage();
             if (typeof initMapDatabase === 'function') initMapDatabase();
