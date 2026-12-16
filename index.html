@@ -3,20 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>狗狗查圖 · 阿爾比恩阿瓦隆地圖查詢</title>
-    <!-- Open Graph / Discord / LINE 分享預覽卡片 -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://victor1127520-gif.github.io/dog-map/" />
-<meta property="og:title" content="狗狗查圖｜阿爾比恩阿瓦隆地圖搜尋工具" />
-<meta property="og:description" content="支援不分大小寫、首字母限定、前三後三／地堡前三中三後三與前一後一快速查圖，點選後下方直接展開地圖與資源情報。" />
-<meta property="og:image" content="https://victor1127520-gif.github.io/dog-map/preview.png" />
-<meta property="og:image:alt" content="狗狗查圖阿瓦隆地圖搜尋工具畫面預覽" />
+    <title>狗葛查圖 · 阿爾比恩阿瓦隆地圖查詢</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://victor1127520-gif.github.io/dog-map/" />
+    <meta property="og:title" content="狗葛查圖｜阿爾比恩阿瓦隆地圖搜尋工具" />
+    <meta property="og:description" content="支援不分大小寫、首字母限定、前三後三／地堡前三中三後三與前一後一快速查圖，點選後下方直接展開地圖與資源情報。" />
+    <meta property="og:image" content="https://victor1127520-gif.github.io/dog-map/preview.png" />
+    <meta property="og:image:alt" content="狗葛查圖阿瓦隆地圖搜尋工具畫面預覽" />
 
-<!-- Twitter / 補充卡片相容設定 -->
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="狗狗查圖｜阿爾比恩阿瓦隆地圖搜尋工具" />
-<meta name="twitter:description" content="支援不分大小寫、首字母限定、前三後三／地堡前三中三後三與前一後一快速查圖。" />
-<meta name="twitter:image" content="https://victor1127520-gif.github.io/dog-map/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="狗葛查圖｜阿爾比恩阿瓦隆地圖搜尋工具" />
+    <meta name="twitter:description" content="支援不分大小寫、首字母限定、前三後三／地堡前三中三後三與前一後一快速查圖。" />
+    <meta name="twitter:image" content="https://victor1127520-gif.github.io/dog-map/preview.png" />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -59,11 +57,10 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- 極簡明亮頂部列：狗狗查圖 -->
+    <!-- 頂部列 -->
     <header class="bg-white border-b border-slate-200/90 sticky top-0 z-30">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <!-- 狗狗徽章 SVG -->
                 <div class="w-10 h-10 rounded-2xl bg-amber-100 border border-amber-300/80 flex items-center justify-center text-amber-700 shadow-sm shrink-0">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4.5 9.5C3.2 7.2 3.8 4.2 6 3.5c1.6-.5 3.1.5 3.8 2h4.4c.7-1.5 2.2-2.5 3.8-2 2.2.7 2.8 3.7 1.5 6 .8 1.5 1 3.3.5 5-.7 2.5-3.1 4.5-8 4.5s-7.3-2-8-4.5c-.5-1.7-.3-3.5.5-5z" fill="#fde68a" stroke="#b45309"/>
@@ -75,7 +72,7 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-lg font-black tracking-tight text-slate-900">狗狗查圖</h1>
+                        <h1 class="text-lg font-black tracking-tight text-slate-900">狗葛查圖</h1>
                         <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
                             阿爾比恩阿瓦隆地圖
                         </span>
@@ -103,7 +100,7 @@
                     type="text"
                     autocomplete="off"
                     spellcheck="false"
-                    placeholder="輸入地圖名稱或代號（例：s、sec lum、seclum、qua al- sum、s m、sm、T8、兔仔洞、金台）"
+                    placeholder="輸入地圖名稱或代號（例：s、sec lum、seclum、qua al- sum、s m、sm、T8、金台）"
                     class="w-full bg-slate-50 border border-slate-300 focus:border-amber-500 focus:bg-white rounded-xl pl-11 pr-24 py-3 text-sm sm:text-base text-slate-900 placeholder-slate-400 outline-none transition"
                 >
                 <div class="absolute right-2 flex items-center gap-1.5">
@@ -146,9 +143,6 @@
                 <button type="button" id="filter-hideout" onclick="toggleFlagFilter('hideout')" class="flag-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent transition">
                     <i class="fa-solid fa-house-chimney text-amber-600 mr-1"></i>地堡圖
                 </button>
-                <button type="button" id="filter-rabbit" onclick="toggleFlagFilter('rabbit')" class="flag-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent transition">
-                    <i class="fa-solid fa-paw text-rose-500 mr-1"></i>兔仔洞
-                </button>
                 <button type="button" id="filter-gold" onclick="toggleFlagFilter('gold')" class="flag-chip px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-transparent transition">
                     <i class="fa-solid fa-crown text-yellow-600 mr-1"></i>金台
                 </button>
@@ -157,13 +151,12 @@
                 </button>
             </div>
 
-            <!-- 符合的地圖清單（點選後在下方展開該張地圖） -->
+            <!-- 符合的地圖清單 -->
             <div id="matched-maps-grid" class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1"></div>
         </section>
 
         <!-- 下方跳出的單一地圖詳細卡片與地圖畫布 -->
         <section id="map-detail-section" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden animate-card-pop">
-            <!-- 地圖標題列 -->
             <div class="px-5 py-4 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <span id="detail-tier-badge" class="px-3 py-1 rounded-lg font-black text-sm bg-amber-100 text-amber-800 border border-amber-300">T8</span>
@@ -181,74 +174,53 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12">
-                <!-- 左側：地圖視覺畫布（在下方區域清晰呈現） -->
+                <!-- 左側：待更新畫布 -->
                 <div class="lg:col-span-7 p-4 sm:p-5 border-b lg:border-b-0 lg:border-r border-slate-200/80 bg-slate-50/50">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
                         <span class="font-bold text-slate-700 flex items-center gap-1.5">
                             <i class="fa-solid fa-map text-amber-600"></i> 地圖地形與固定點位圖
                         </span>
-                        <div class="flex items-center gap-3 text-[11px] text-slate-600">
-                            <label class="flex items-center gap-1 cursor-pointer">
-                                <input type="checkbox" checked onchange="toggleCanvasLayer('rabbit', this.checked)" class="rounded text-amber-600">
-                                <span>兔仔洞</span>
-                            </label>
-                            <label class="flex items-center gap-1 cursor-pointer">
-                                <input type="checkbox" checked onchange="toggleCanvasLayer('camps', this.checked)" class="rounded text-amber-600">
-                                <span>金/藍/綠台</span>
-                            </label>
-                            <label class="flex items-center gap-1 cursor-pointer">
-                                <input type="checkbox" checked onchange="toggleCanvasLayer('nodes', this.checked)" class="rounded text-amber-600">
-                                <span>採集點</span>
-                            </label>
-                        </div>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">待更新</span>
                     </div>
 
                     <div id="map-canvas-box" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-slate-300 bg-[#0b1320] shadow-inner">
                         <canvas id="avalon-map-canvas" class="block w-full h-full"></canvas>
                         <div id="map-hover-tip" class="hidden absolute pointer-events-none z-20 px-2.5 py-1.5 rounded-lg bg-slate-900/95 text-white text-xs font-medium shadow-lg border border-slate-700 whitespace-nowrap"></div>
                     </div>
-
-                    <div class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-slate-600">
-                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>兔仔洞</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span>金台</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>藍台</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>綠台</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-cyan-300"></span>採集點</span>
-                    </div>
                 </div>
 
-                <!-- 右側：兔仔洞、金台/藍台/綠台、各類採集點清單 -->
+                <!-- 右側：大金幾個、小金幾個、藍台/綠台、採集點（T幾到T幾） -->
                 <div class="lg:col-span-5 p-4 sm:p-5 space-y-4">
                     <div>
-                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">兔仔洞與寶箱台</h3>
+                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">寶箱台與地下城</h3>
                         <div class="grid grid-cols-2 gap-2.5">
-                            <div id="card-rabbit" class="p-3 rounded-xl border">
-                                <div class="text-[11px] font-bold opacity-80">兔仔洞</div>
-                                <div id="val-rabbit" class="text-sm font-black mt-0.5">-</div>
-                            </div>
-                            <div id="card-hideout" class="p-3 rounded-xl border">
-                                <div class="text-[11px] font-bold opacity-80">地圖類型</div>
-                                <div id="val-hideout" class="text-sm font-black mt-0.5">-</div>
-                            </div>
                             <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/90">
-                                <div class="text-[11px] font-bold text-amber-800">金台（大型）</div>
-                                <div id="val-gold" class="text-sm font-black text-amber-950 mt-0.5">-</div>
+                                <div class="text-[11px] font-bold text-amber-800">大金（大型金台）</div>
+                                <div id="val-big-gold" class="text-sm font-black text-amber-950 mt-0.5">-</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-yellow-50 border border-yellow-200/90">
+                                <div class="text-[11px] font-bold text-yellow-800">小金（小型金台）</div>
+                                <div id="val-small-gold" class="text-sm font-black text-yellow-950 mt-0.5">-</div>
                             </div>
                             <div class="p-3 rounded-xl bg-sky-50 border border-sky-200/90">
-                                <div class="text-[11px] font-bold text-sky-800">藍台（中型）</div>
+                                <div class="text-[11px] font-bold text-sky-800">藍台（稀有寶箱）</div>
                                 <div id="val-blue" class="text-sm font-black text-sky-950 mt-0.5">-</div>
                             </div>
+                            <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200/80">
+                                <div class="text-[11px] font-bold text-emerald-800">綠台（普通寶箱）</div>
+                                <div id="val-green" class="text-sm font-black text-emerald-950 mt-0.5">-</div>
+                            </div>
                         </div>
-                        <div class="mt-2 px-3 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-between text-xs">
-                            <span class="font-bold text-emerald-800">綠台（小型）</span>
-                            <span id="val-green" class="font-black text-emerald-950">-</span>
+                        <div class="mt-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-700">地圖類型 / 地下城</span>
+                            <span id="val-dungeon-type" class="font-black text-slate-900">-</span>
                         </div>
                     </div>
 
                     <div class="pt-3 border-t border-slate-100">
                         <div class="flex items-center justify-between mb-2">
-                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">各種採集點</h3>
-                            <span id="val-res-tier" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">T6 - T8</span>
+                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">採集點</h3>
+                            <span id="val-res-tier" class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">T6 - T7</span>
                         </div>
                         <div id="detail-resources-list" class="space-y-1.5"></div>
                     </div>
@@ -258,17 +230,71 @@
 
         <!-- 未選擇地圖時的提示 -->
         <section id="empty-map-prompt" class="bg-white rounded-2xl border border-dashed border-slate-300 p-7 text-center text-slate-500">
-            <p class="text-sm font-bold text-slate-700">輸入或點選上方地圖後，地圖與詳細資源會直接顯示在這裡</p>
+            <p class="text-sm font-bold text-slate-700">輸入或點選上方地圖後，待更新畫布與詳細資源會直接顯示在這裡</p>
             <p class="text-xs mt-1">例如輸入 <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700">s</code> 查看所有 S 開頭地圖，或輸入 <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-700">sec lum</code> 精準找圖。</p>
         </section>
     </main>
 
+    <!-- 偽廣告彈窗（附可點擊的 Steam 圖片卡片，可點 × 關閉，不阻擋主畫面） -->
+    <aside id="fake-ad-popup" class="fixed bottom-4 right-4 z-40 w-[276px] sm:w-[296px] bg-white rounded-2xl border border-slate-300 shadow-2xl overflow-hidden transition-all duration-200">
+        <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1.5 font-bold text-slate-600">
+                <span class="px-1.5 py-0.2 bg-amber-200/80 text-amber-900 rounded text-[10px]">贊助推薦</span>
+                <span>站長 Steam 主頁</span>
+            </span>
+            <button
+                type="button"
+                aria-label="關閉廣告"
+                onclick="closeFakeAd()"
+                class="w-5 h-5 rounded-md hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center font-black text-xs transition cursor-pointer">
+                ×
+            </button>
+        </div>
+
+        <a
+            href="https://steamcommunity.com/profiles/76561199422539440/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block group">
+            <!-- SVG 偽廣告橫幅圖片 -->
+            <div class="relative bg-[#171a21] p-2.5">
+                <svg class="w-full h-24 rounded-lg overflow-hidden" viewBox="0 0 320 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Steam 個人檔案推薦圖片">
+                    <defs>
+                        <linearGradient id="steamBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#1b2838"/>
+                            <stop offset="55%" stop-color="#16202d"/>
+                            <stop offset="100%" stop-color="#0e1621"/>
+                        </linearGradient>
+                        <linearGradient id="steamAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#66c0f4"/>
+                            <stop offset="100%" stop-color="#4b9cd3"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="320" height="112" rx="8" fill="url(#steamBg)"/>
+                    <circle cx="278" cy="24" r="36" fill="#66c0f4" opacity="0.1"/>
+                    <circle cx="48" cy="96" r="42" fill="#f59e0b" opacity="0.1"/>
+                    <!-- 模擬 Steam 徽章圈 -->
+                    <circle cx="46" cy="56" r="22" fill="#213447" stroke="#66c0f4" stroke-width="2"/>
+                    <circle cx="46" cy="56" r="7" fill="#ffffff"/>
+                    <circle cx="62" cy="44" r="4.5" fill="#ffffff"/>
+                    <line x1="46" y1="56" x2="62" y2="44" stroke="#ffffff" stroke-width="3"/>
+                    <!-- 文字 -->
+                    <text x="80" y="42" fill="#66c0f4" font-size="11" font-weight="700" font-family="Noto Sans TC, sans-serif">STEAM PROFILE · 限時推播</text>
+                    <text x="80" y="62" fill="#ffffff" font-size="15" font-weight="900" font-family="Noto Sans TC, sans-serif">狗葛查圖站長 Steam 主頁</text>
+                    <text x="80" y="80" fill="#c7d5e0" font-size="11" font-family="Noto Sans TC, sans-serif">點圖片立即前往查看個人檔案與遊戲庫 →</text>
+                    <rect x="80" y="88" width="96" height="16" rx="4" fill="url(#steamAccent)"/>
+                    <text x="128" y="99" text-anchor="middle" fill="#0e1621" font-size="10" font-weight="800" font-family="Noto Sans TC, sans-serif">立即前往 STEAM</text>
+                </svg>
+            </div>
+            <div class="px-3 py-2 bg-amber-50/70 group-hover:bg-amber-100/70 flex items-center justify-between text-[11px] text-slate-700 transition">
+                <span class="font-bold truncate">steamcommunity.com/profiles/76561199422539440</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-amber-700 ml-2 shrink-0"></i>
+            </div>
+        </a>
+    </aside>
+
     <script>
-        // =========================================================================
-       // =========================================================================
-        // 1. 394 筆真實阿瓦隆地圖資料來源（T4: 96 / T6: 268 / T8: 30）
-        // =========================================================================
-        const RAW_MAP_LINES = [
+     const RAW_MAP_LINES = [
             // --- 等級 4 (96) ---
             "T4|Casitos - Alieam|1 個纖維採集點、1 個石頭採集點、1 個稀有寶箱、2 個普通寶箱",
             "T4|Casos - Aiagsum|2 個皮革採集點、1 個木材採集點、1 個稀有寶箱、2 個普通寶箱、2 個地下城",
@@ -469,6 +495,13 @@
             "T6|Petitos - Avosrom|1 個皮革採集點、3 個普通寶箱、3 個地下城",
             "T6|Petos - Aietam|1 個纖維採集點、1 個木材採集點、1 個大金色寶箱、3 個小金色寶箱、1 個普通寶箱",
             "T6|Pieos - Ofairom|1 個礦石採集點、1 個大金色寶箱、5 個普通寶箱、1 個地下城",
+            "T6|Pilitos - Aiataum|1 個皮革採集點、1 個石頭採集點、4 個普通寶箱、3 個地下城",
+            "T6|Pilitos - Oyuotum|1 個礦石採集點、1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、2 個普通寶箱",
+            "T6|Piritos - Aietam|1 個纖維採集點、1 個木材採集點、1 個大金色寶箱、3 個小金色寶箱、1 個普通寶箱",
+            "T6|Ponitos - Ofairom|1 個礦石採集點、1 個大金色寶箱、5 個普通寶箱、1 個地下城",
+            "T6|Pores - Oyuotum|1 個礦石採集點、1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、1 個稀有寶箱、2 個普通寶箱",
+            "T6|Pures - Aiozlum|1 個皮革採集點、1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、1 個普通寶箱、1 個地下城",
+            "T6|Pynites - Aiozlum|1 個皮革採集點、1 個木材採集點、1 個石頭採集點、1 個大金色寶箱、1 個小金色寶箱、1 個普通寶箱、1 個地下城",
             "T6|Pirites - Unatam|1 個纖維採集點、1 個木材採集點、1 個大金色寶箱、1 個小金色寶箱、2 個普通寶箱、1 個地下城",
             "T6|Piritos - Ofavam|1 個大金色寶箱、3 個普通寶箱、4 個地下城",
             "T6|Piritos - Opabrom|1 個纖維採集點、1 個大金色寶箱、1 個小金色寶箱、4 個普通寶箱、1 個地下城",
@@ -672,18 +705,12 @@
 
         let ALL_MAPS = [];
 
-        function applyBrandTitleToPage() {
-            if (typeof document === 'undefined') return;
-            if (document.title && document.title.includes('狗狗查圖')) {
-                document.title = document.title.replace(/狗狗查圖/g, '狗葛查圖');
-            }
-            const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
-            let node;
-            while ((node = walker.nextNode())) {
-                if (node.nodeValue && node.nodeValue.includes('狗狗查圖')) {
-                    node.nodeValue = node.nodeValue.replace(/狗狗查圖/g, '狗葛查圖');
-                }
-            }
+        function getResourceTierRange(tierStr) {
+            const num = parseInt(String(tierStr || '').replace(/[^0-9]/g, ''), 10);
+            if (!num || Number.isNaN(num)) return 'T6 - T7';
+            const minT = Math.max(4, num);
+            const maxT = Math.min(8, num + 1);
+            return `T${minT} - T${maxT}`;
         }
 
         function normalizeMapName(rawName) {
@@ -752,21 +779,22 @@
                 const goldTotal = stats.bigGoldChest + stats.smallGoldChest;
                 const blueTotal = stats.rareChest;
                 const greenTotal = stats.normalChest;
+                const tierRange = getResourceTierRange(tier);
 
                 const resources = [
-                    { key: 'hide', label: '皮革採集點', icon: 'fa-shield-halved', count: stats.hide },
-                    { key: 'ore', label: '礦石採集點', icon: 'fa-gem', count: stats.ore },
-                    { key: 'fiber', label: '纖維採集點', icon: 'fa-wheat-awn', count: stats.fiber },
-                    { key: 'wood', label: '木材採集點', icon: 'fa-tree', count: stats.wood },
-                    { key: 'stone', label: '石頭採集點', icon: 'fa-cubes', count: stats.stone }
+                    { key: 'hide', label: '皮革採集點', icon: 'fa-shield-halved', count: stats.hide, tierRange },
+                    { key: 'ore', label: '礦石採集點', icon: 'fa-gem', count: stats.ore, tierRange },
+                    { key: 'fiber', label: '纖維採集點', icon: 'fa-wheat-awn', count: stats.fiber, tierRange },
+                    { key: 'wood', label: '木材採集點', icon: 'fa-tree', count: stats.wood, tierRange },
+                    { key: 'stone', label: '石頭採集點', icon: 'fa-cubes', count: stats.stone, tierRange }
                 ];
 
                 list.push({
                     name: displayName,
                     parts,
                     tier,
+                    tierRange,
                     isHideout,
-                    rabbitCount: 0,
                     goldCount: goldTotal,
                     blueCount: blueTotal,
                     greenCount: greenTotal,
@@ -783,9 +811,6 @@
             ALL_MAPS = list;
         }
 
-        // =========================================================================
-        // 2. 智慧搜尋邏輯（支援每段開頭前 3 碼、首字母縮寫、連字號與空白）
-        // =========================================================================
         function matchesSmartQuery(item, rawQuery) {
             const q = (rawQuery || '').trim().toLowerCase();
             if (!q) return true;
@@ -839,14 +864,10 @@
             return false;
         }
 
-        // =========================================================================
-        // 3. 狀態與 UI 控制（真實清單數據獨立呈現）
-        // =========================================================================
         let state = {
             query: '',
             tier: 'ALL',
             hideout: false,
-            rabbit: false,
             gold: false,
             blue: false,
             selectedMapName: null
@@ -856,7 +877,6 @@
             return ALL_MAPS.filter(item => {
                 if (state.tier !== 'ALL' && item.tier !== state.tier) return false;
                 if (state.hideout && !item.isHideout) return false;
-                if (state.rabbit && item.rabbitCount <= 0) return false;
                 if (state.gold && item.goldCount <= 0) return false;
                 if (state.blue && item.blueCount <= 0) return false;
                 return matchesSmartQuery(item, state.query);
@@ -898,12 +918,12 @@
                                 <span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${m.tier}</span>
                                 <span class="text-xs font-bold truncate ${active ? 'text-amber-700' : 'text-slate-900'}">${m.name}</span>
                             </div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">${m.isHideout ? '三段式地圖' : '一般道路'} · 地下城 ${m.dungeonCount}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${m.isHideout ? '三段式地圖' : '一般道路'} · 採集 ${m.tierRange}</div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0 text-[10px] font-bold">
-                            ${m.goldCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">金箱×${m.goldCount}</span>` : ''}
+                            ${m.bigGoldChest > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">大金×${m.bigGoldChest}</span>` : ''}
+                            ${m.smallGoldChest > 0 ? `<span class="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-800">小金×${m.smallGoldChest}</span>` : ''}
                             ${m.rareChest > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">稀有×${m.rareChest}</span>` : ''}
-                            ${m.normalChest > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">普通×${m.normalChest}</span>` : ''}
                         </div>
                     </button>
                 `;
@@ -975,28 +995,15 @@
             setText('detail-type-badge', mapItem.isHideout ? '三段式結構' : '一般道路（2段式）');
             setText('detail-map-sub', `【真實清單數據】${mapItem.rawSummary || '已收錄地圖數據'}`);
 
-            const goldParts = [];
-            if (mapItem.bigGoldChest > 0) goldParts.push(`大金×${mapItem.bigGoldChest}`);
-            if (mapItem.smallGoldChest > 0) goldParts.push(`小金×${mapItem.smallGoldChest}`);
-            setText('val-gold', goldParts.length > 0 ? goldParts.join(' / ') : '無');
-
+            setText('val-big-gold', mapItem.bigGoldChest > 0 ? `${mapItem.bigGoldChest} 個大金` : '無');
+            setText('val-small-gold', mapItem.smallGoldChest > 0 ? `${mapItem.smallGoldChest} 個小金` : '無');
             setText('val-blue', mapItem.rareChest > 0 ? `${mapItem.rareChest} 個稀有寶箱` : '無');
             setText('val-green', mapItem.normalChest > 0 ? `${mapItem.normalChest} 個普通寶箱` : '無');
-            setText('val-res-tier', mapItem.dungeonCount > 0 ? `${mapItem.dungeonCount} 個地下城` : '無地下城');
 
-            const rabbitCard = document.getElementById('card-rabbit');
-            if (rabbitCard) {
-                rabbitCard.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700';
-            }
-            setText('val-rabbit', mapItem.dungeonCount > 0 ? `${mapItem.dungeonCount} 座` : '無');
-
-            const hoCard = document.getElementById('card-hideout');
-            if (hoCard) {
-                hoCard.className = mapItem.isHideout
-                    ? 'p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900'
-                    : 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700';
-            }
-            setText('val-hideout', mapItem.isHideout ? '三段式地圖' : '一般道路');
+            const typeLabel = mapItem.isHideout ? '三段式地圖' : '一般道路';
+            const dungeonLabel = mapItem.dungeonCount > 0 ? `${mapItem.dungeonCount} 個地下城` : '無地下城';
+            setText('val-dungeon-type', `${typeLabel} / ${dungeonLabel}`);
+            setText('val-res-tier', mapItem.tierRange);
 
             const resListEl = document.getElementById('detail-resources-list');
             if (resListEl) {
@@ -1010,7 +1017,7 @@
                                 <i class="fa-solid ${r.icon} text-slate-600 w-4 text-center"></i>
                                 <span class="font-bold text-slate-800">${r.label}</span>
                             </div>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${r.count} 個</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">${r.tierRange}（${r.count} 個）</span>
                         </div>
                     `).join('');
                 }
@@ -1032,22 +1039,68 @@
             renderResultsList();
         }
 
-        function toggleCanvasLayer() {
-            if (state.selectedMapName) {
-                const item = ALL_MAPS.find(m => m.name === state.selectedMapName);
-                if (item) renderMockMapCanvas(item);
-            }
+        function renderMockMapCanvas(mapItem) {
+            const canvas = document.getElementById('avalon-map-canvas');
+            const box = document.getElementById('map-canvas-box');
+            const tip = document.getElementById('map-hover-tip');
+            if (tip) tip.classList.add('hidden');
+            if (!canvas || !box) return;
+
+            const rect = box.getBoundingClientRect();
+            const width = Math.max(rect.width || 440, 300);
+            const height = Math.max(rect.height || 260, 220);
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const grad = ctx.createLinearGradient(0, 0, 0, height);
+            grad.addColorStop(0, '#1e293b');
+            grad.addColorStop(1, '#0f172a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.save();
+            ctx.setLineDash([6, 5]);
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(14, 14, width - 28, height - 28);
+            ctx.restore();
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+            ctx.fillText(`${mapItem.name}（${mapItem.tier}）`, width / 2, height / 2 - 22);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+            ctx.fillText('地圖與點位圖：待更新', width / 2, height / 2 + 4);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px "Noto Sans TC", sans-serif';
+            ctx.fillText(`採集點等級 ${mapItem.tierRange} · 大金 ${mapItem.bigGoldChest} / 小金 ${mapItem.smallGoldChest}`, width / 2, height / 2 + 30);
         }
-function initCanvasTooltip() {
+
+        function initCanvasTooltip() {
             const tip = document.getElementById('map-hover-tip');
             if (tip) tip.classList.add('hidden');
         }
+
+        function closeFakeAd() {
+            const popup = document.getElementById('fake-ad-popup');
+            if (popup) popup.classList.add('hidden');
+        }
+
         window.onload = function () {
-            if (typeof applyBrandTitleToPage === 'function') applyBrandTitleToPage();
-            if (typeof initMapDatabase === 'function') initMapDatabase();
+            initMapDatabase();
 
             const badge = document.getElementById('map-count-badge');
-            if (badge && typeof ALL_MAPS !== 'undefined') {
+            if (badge) {
                 badge.textContent = `收錄 ${ALL_MAPS.length} 張地圖`;
             }
 
@@ -1077,7 +1130,6 @@ function initCanvasTooltip() {
             initCanvasTooltip();
             renderResultsList();
         };
-        
     </script>
 </body>
-</html>
+</html>   
